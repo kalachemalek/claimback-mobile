@@ -1,0 +1,57 @@
+import { Tabs } from 'expo-router';
+import { Text, type ColorValue } from 'react-native';
+import { useApp } from '../../state';
+import { colors, mono } from '../../theme';
+
+function TabIcon({ glyph, color }: { glyph: string; color: ColorValue }) {
+  return <Text style={{ color, fontSize: 20, fontFamily: mono }}>{glyph}</Text>;
+}
+
+export default function TabsLayout() {
+  const { t } = useApp();
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.orchid,
+        tabBarInactiveTintColor: colors.muted,
+        tabBarStyle: {
+          backgroundColor: colors.bgDeep,
+          borderTopColor: colors.border,
+        },
+        tabBarLabelStyle: { fontFamily: mono, fontSize: 12 },
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: t.home,
+          tabBarIcon: ({ color }) => <TabIcon glyph="⌂" color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="radar"
+        options={{
+          title: t.radarTab,
+          tabBarBadge: 3,
+          tabBarBadgeStyle: { backgroundColor: colors.ember },
+          tabBarIcon: ({ color }) => <TabIcon glyph="◎" color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="totals"
+        options={{
+          title: t.totalsTab,
+          tabBarIcon: ({ color }) => <TabIcon glyph="$" color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: t.settingsTab,
+          tabBarIcon: ({ color }) => <TabIcon glyph="⚙" color={color} />,
+        }}
+      />
+    </Tabs>
+  );
+}

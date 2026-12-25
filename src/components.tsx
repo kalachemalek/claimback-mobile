@@ -1,0 +1,214 @@
+import type { ReactNode } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import type { Decision } from './data';
+import { useApp } from './state';
+import { colors, mono, radius, spacing } from './theme';
+
+export function Screen({ children }: { children: ReactNode }) {
+  const { calmer } = useApp();
+  return (
+    <SafeAreaView
+      style={[
+        styles.screen,
+        { backgroundColor: calmer ? colors.bgDeep : colors.purple },
+      ]}
+      edges={['top', 'left', 'right']}
+    >
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {children}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+export function DemoBadge() {
+  const { t } = useApp();
+  return (
+    <View style={styles.badge}>
+      <Text style={styles.badgeText}>{t.demoBadge}</Text>
+    </View>
+  );
+}
+
+export function SectionLabel({ children }: { children: string }) {
+  return <Text style={styles.sectionLabel}>{children}</Text>;
+}
+
+export function Card({
+  children,
+  style,
+}: {
+  children: ReactNode;
+  style?: ViewStyle;
+}) {
+  return <View style={[styles.card, style]}>{children}</View>;
+}
+
+export function PillButton({
+  label,
+  onPress,
+  variant = 'ember',
+}: {
+  label: string;
+  onPress?: () => void;
+  variant?: 'ember' | 'slate' | 'ghost';
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.pill,
+        variant === 'ember' && styles.pillEmber,
+        variant === 'slate' && styles.pillSlate,
+        variant === 'ghost' && styles.pillGhost,
+        pressed && styles.pressed,
+      ]}
+    >
+      <Text style={styles.pillText}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function CountdownChip({ days }: { days: number }) {
+  const urgent = days <= 3;
+  return (
+    <View
+      style={[
+        styles.chip,
+        { backgroundColor: urgent ? colors.ember : colors.orchid },
+      ]}
+    >
+      <Text style={styles.chipText}>{days}d</Text>
+    </View>
+  );
+}
+
+const decisionOrder: Decision[] = ['keep', 'review', 'cancel'];
+
+export function DecisionToggle({
+  value,
+  onChange,
+}: {
+  value: Decision;
+  onChange: (decision: Decision) => void;
+}) {
+  const { t } = useApp();
+  const labels: Record<Decision, string> = {
+    keep: t.keep,
+    review: t.review,
+    cancel: t.cancel,
+  };
+  return (
+    <View style={styles.toggleRow}>
+      {decisionOrder.map((decision) => {
+        const active = decision === value;
+        return (
+          <Pressable
+            key={decision}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            onPress={() => onChange(decision)}
+            style={[
+              styles.toggle,
+              active &&
+                (decision === 'cancel'
+                  ? styles.toggleCancel
+                  : decision === 'review'
+                    ? styles.toggleReview
+                    : styles.toggleKeep),
+            ]}
+          >
+            <Text
+              style={[styles.toggleText, active && styles.toggleTextActive]}
+            >
+              {labels[decision]}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  content: { padding: spacing.lg, paddingBottom: spacing.xl, gap: spacing.md },
+  badge: {
+    alignSelf: 'flex-start',
+    borderColor: colors.warning,
+    borderWidth: 1,
+    borderRadius: radius.chip,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  badgeText: {
+    color: colors.warning,
+    fontFamily: mono,
+    fontSize: 11,
+    letterSpacing: 1,
+  },
+  sectionLabel: {
+    color: colors.orchid,
+    fontFamily: mono,
+    fontSize: 13,
+    letterSpacing: 1,
+    marginTop: spacing.sm,
+  },
+  card: {
+    backgroundColor: colors.panel,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.card,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  pill: {
+    borderRadius: radius.pill,
+    paddingVertical: 16,
+    paddingHorizontal: spacing.lg,
+    alignItems: 'center',
+    minHeight: 52,
+    justifyContent: 'center',
+  },
+  pillEmber: { backgroundColor: colors.ember },
+  pillSlate: { backgroundColor: colors.slate },
+  pillGhost: { borderColor: colors.orchid, borderWidth: 1 },
+  pillText: { color: colors.white, fontSize: 16, fontWeight: '600' },
+  pressed: { opacity: 0.8 },
+  chip: {
+    borderRadius: radius.chip,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    minWidth: 52,
+    alignItems: 'center',
+  },
+  chipText: { color: colors.white, fontFamily: mono, fontWeight: '700' },
+  toggleRow: { flexDirection: 'row', gap: spacing.xs },
+  toggle: {
+    flex: 1,
+    borderRadius: radius.chip,
+    borderColor: colors.border,
+    borderWidth: 1,
+    paddingVertical: 8,
+    alignItems: 'center',
+    minHeight: 36,
+    justifyContent: 'center',
+  },
+  toggleKeep: { backgroundColor: colors.orchid, borderColor: colors.orchid },
+  toggleReview: { backgroundColor: colors.slate, borderColor: colors.slate },
+  toggleCancel: { backgroundColor: colors.ember, borderColor: colors.ember },
+  toggleText: { color: colors.muted, fontFamily: mono, fontSize: 12 },
+  toggleTextActive: { color: colors.white, fontWeight: '700' },
+});
