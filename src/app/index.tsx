@@ -1,4 +1,6 @@
 import { router } from 'expo-router';
+import { useObserve } from 'expo-observe';
+import { useEffect } from 'react';
 import { Image, StyleSheet, Text } from 'react-native';
 import {
   Card,
@@ -12,6 +14,10 @@ import { colors, mono, spacing } from '../theme';
 
 export default function Onboarding() {
   const { t } = useApp();
+  const { markInteractive } = useObserve();
+  useEffect(() => {
+    markInteractive();
+  }, [markInteractive]);
   const enter = () => router.replace('/(tabs)');
   return (
     <Screen>

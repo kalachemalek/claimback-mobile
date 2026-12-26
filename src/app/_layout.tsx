@@ -1,9 +1,18 @@
 import { Stack } from 'expo-router';
+import { Observe, ObserveRoot } from 'expo-observe';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider } from '../state';
 import { colors } from '../theme';
 
-export default function RootLayout() {
+// Expo Observe: per-route navigation metrics (SDK 58). One configure call,
+// at module scope before any screen mounts.
+Observe.configure({
+  integrations: {
+    'expo-router': { filteredParams: ['token', 'id'] },
+  },
+});
+
+function RootLayout() {
   return (
     <AppProvider>
       <StatusBar style="dark" />
@@ -16,3 +25,5 @@ export default function RootLayout() {
     </AppProvider>
   );
 }
+
+export default ObserveRoot.wrap(RootLayout);

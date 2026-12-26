@@ -6,8 +6,7 @@
         "foregroundImage": "./assets/adaptive-icon.png"
       },
       "package": "ca.claimback.app",
-      "predictiveBackGestureEnabled": false,
-      "versionCode": 1
+      "predictiveBackGestureEnabled": false
     },
     "experiments": {
       "typedRoutes": true
@@ -15,8 +14,7 @@
     "icon": "./assets/icon.png",
     "ios": {
       "bundleIdentifier": "ca.claimback.app",
-      "supportsTablet": false,
-      "buildNumber": "1"
+      "supportsTablet": false
     },
     "name": "Claimback",
     "orientation": "portrait",
@@ -30,7 +28,8 @@
           "resizeMode": "contain",
           "imageWidth": 200
         }
-      ]
+      ],
+      "expo-observe"
     ],
     "scheme": "claimback",
     "slug": "claimback",
