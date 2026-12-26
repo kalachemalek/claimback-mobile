@@ -146,10 +146,10 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   flex: { flex: 1, gap: 2 },
-  title: { color: colors.white, fontFamily: mono, fontSize: 16, fontWeight: '700' },
+  title: { color: colors.ink, fontFamily: mono, fontSize: 16, fontWeight: '700' },
   muted: { color: colors.muted, fontSize: 13 },
-  chevron: { color: colors.orchid, fontFamily: mono, fontSize: 22 },
-  body: { color: colors.white, fontSize: 15, lineHeight: 22 },
+  chevron: { color: colors.plum, fontFamily: mono, fontSize: 22 },
+  body: { color: colors.ink, fontSize: 15, lineHeight: 22 },
   langRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

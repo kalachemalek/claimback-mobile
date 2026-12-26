@@ -32,7 +32,7 @@ export default function Radar() {
       <SectionLabel>{t.radar}</SectionLabel>
       <Text style={styles.title}>{t.next30}</Text>
       {!remindersEnabled ? (
-        <Card>
+        <Card style={styles.offCard}>
           <Text style={styles.muted}>{t.remindersOff}</Text>
         </Card>
       ) : null}
@@ -65,7 +65,7 @@ export default function Radar() {
         </Card>
       ))}
       {next ? (
-        <Card>
+        <Card style={styles.pushCard}>
           <SectionLabel>{t.pushAlert}</SectionLabel>
           <Text style={styles.pushText}>
             {t.pushPreview(
@@ -80,8 +80,10 @@ export default function Radar() {
 }
 
 const styles = StyleSheet.create({
+  offCard: { backgroundColor: colors.warningSoft, borderColor: colors.warningSoft },
+  pushCard: { backgroundColor: colors.orchidSoft, borderColor: colors.orchidSoft },
   title: {
-    color: colors.white,
+    color: colors.ink,
     fontFamily: mono,
     fontSize: 26,
     fontWeight: '700',
@@ -93,7 +95,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   flex: { flex: 1, gap: 2 },
-  name: { color: colors.white, fontSize: 17, fontWeight: '600' },
+  name: { color: colors.ink, fontSize: 17, fontWeight: '600' },
   muted: { color: colors.muted, fontSize: 14, lineHeight: 20 },
-  pushText: { color: colors.white, fontSize: 15, lineHeight: 22 },
+  pushText: { color: colors.ink, fontSize: 15, lineHeight: 22 },
 });

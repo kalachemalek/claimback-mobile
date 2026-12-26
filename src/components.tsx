@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Decision } from './data';
 import { useApp } from './state';
-import { colors, mono, radius, spacing } from './theme';
+import { colors, mono, radius, shadow, spacing } from './theme';
 
 export function Screen({ children }: { children: ReactNode }) {
   const { calmer } = useApp();
@@ -19,7 +19,7 @@ export function Screen({ children }: { children: ReactNode }) {
     <SafeAreaView
       style={[
         styles.screen,
-        { backgroundColor: calmer ? colors.bgDeep : colors.purple },
+        { backgroundColor: calmer ? colors.bgCalm : colors.bg },
       ]}
       edges={['top', 'left', 'right']}
     >
@@ -43,7 +43,7 @@ export function DemoBadge() {
   );
 }
 
-/** EN/FR toggle usable on any screen. */
+/** EN/FR segmented toggle usable on any screen. */
 export function LangToggle() {
   const { lang, setLang } = useApp();
   return (
@@ -54,7 +54,11 @@ export function LangToggle() {
           accessibilityRole="button"
           accessibilityState={{ selected: lang === code }}
           onPress={() => setLang(code)}
-          style={[styles.langBtn, lang === code && styles.langBtnActive]}
+          style={({ pressed }) => [
+            styles.langBtn,
+            lang === code && styles.langBtnActive,
+            pressed && styles.pressed,
+          ]}
         >
           <Text
             style={[styles.langText, lang === code && styles.langTextActive]}
@@ -90,6 +94,26 @@ export function Card({
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
+/**
+ * Gradient-bloom hero (Lovable): plum surface with a translucent ember
+ * bloom top-right and orchid bloom bottom-left. Children render white text.
+ */
+export function BloomHero({
+  children,
+  style,
+}: {
+  children: ReactNode;
+  style?: ViewStyle;
+}) {
+  return (
+    <View style={[styles.hero, style]}>
+      <View style={styles.heroEmber} />
+      <View style={styles.heroOrchid} />
+      <View style={styles.heroContent}>{children}</View>
+    </View>
+  );
+}
+
 export function PillButton({
   label,
   onPress,
@@ -97,7 +121,7 @@ export function PillButton({
 }: {
   label: string;
   onPress?: () => void;
-  variant?: 'ember' | 'slate' | 'ghost';
+  variant?: 'ember' | 'plum' | 'ghost';
 }) {
   return (
     <Pressable
@@ -106,12 +130,16 @@ export function PillButton({
       style={({ pressed }) => [
         styles.pill,
         variant === 'ember' && styles.pillEmber,
-        variant === 'slate' && styles.pillSlate,
+        variant === 'plum' && styles.pillPlum,
         variant === 'ghost' && styles.pillGhost,
         pressed && styles.pressed,
       ]}
     >
-      <Text style={styles.pillText}>{label}</Text>
+      <Text
+        style={[styles.pillText, variant === 'ghost' && styles.pillTextGhost]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -125,14 +153,27 @@ export function CountdownChip({ days }: { days: number }) {
         styles.chip,
         {
           backgroundColor: urgent
-            ? colors.ember
+            ? colors.emberSoft
             : soon
-              ? colors.warning
-              : colors.orchid,
+              ? colors.warningSoft
+              : colors.orchidSoft,
         },
       ]}
     >
-      <Text style={styles.chipText}>{days}d</Text>
+      <Text
+        style={[
+          styles.chipText,
+          {
+            color: urgent
+              ? colors.ember
+              : soon
+                ? colors.warning
+                : colors.plum,
+          },
+        ]}
+      >
+        {days}d
+      </Text>
     </View>
   );
 }
@@ -157,14 +198,20 @@ export function SwitchRow({
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}
-        trackColor={{ true: colors.orchid, false: colors.slate }}
+        trackColor={{ true: colors.orchid, false: colors.border }}
         thumbColor={colors.white}
+        ios_backgroundColor={colors.surfaceMuted}
       />
     </View>
   );
 }
 
 const decisionOrder: Decision[] = ['keep', 'review', 'cancel'];
+const decisionTextColor: Record<Decision, string> = {
+  keep: colors.gain,
+  review: colors.slate,
+  cancel: colors.ember,
+};
 
 export function DecisionToggle({
   value,
@@ -189,18 +236,20 @@ export function DecisionToggle({
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             onPress={() => onChange(decision)}
-            style={[
+            style={({ pressed }) => [
               styles.toggle,
-              active &&
-                (decision === 'cancel'
-                  ? styles.toggleCancel
-                  : decision === 'review'
-                    ? styles.toggleReview
-                    : styles.toggleKeep),
+              active && styles.toggleActive,
+              pressed && styles.pressed,
             ]}
           >
             <Text
-              style={[styles.toggleText, active && styles.toggleTextActive]}
+              style={[
+                styles.toggleText,
+                active && {
+                  color: decisionTextColor[decision],
+                  fontWeight: '700',
+                },
+              ]}
             >
               {labels[decision]}
             </Text>
@@ -222,46 +271,80 @@ const styles = StyleSheet.create({
   },
   badge: {
     alignSelf: 'flex-start',
-    borderColor: colors.warning,
-    borderWidth: 1,
+    backgroundColor: colors.emberSoft,
     borderRadius: radius.chip,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
   badgeText: {
-    color: colors.warning,
+    color: colors.ember,
     fontFamily: mono,
     fontSize: 11,
+    fontWeight: '700',
     letterSpacing: 1,
   },
-  langRow: { flexDirection: 'row', gap: spacing.xs },
+  langRow: {
+    flexDirection: 'row',
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radius.chip,
+    padding: 3,
+    gap: 2,
+  },
   langBtn: {
-    borderColor: colors.border,
-    borderWidth: 1,
     borderRadius: radius.chip,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    minHeight: 36,
+    minHeight: 32,
     justifyContent: 'center',
   },
-  langBtnActive: { backgroundColor: colors.orchid, borderColor: colors.orchid },
+  langBtnActive: { backgroundColor: colors.card, ...shadow },
   langText: { color: colors.muted, fontFamily: mono, fontSize: 12 },
-  langTextActive: { color: colors.white, fontWeight: '700' },
+  langTextActive: { color: colors.plum, fontWeight: '700' },
   sectionLabel: {
-    color: colors.orchid,
-    fontFamily: mono,
-    fontSize: 13,
-    letterSpacing: 1,
+    color: colors.muted,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
     marginTop: spacing.sm,
   },
   card: {
-    backgroundColor: colors.panel,
+    backgroundColor: colors.card,
     borderColor: colors.border,
     borderWidth: 1,
     borderRadius: radius.card,
     padding: spacing.md,
     gap: spacing.sm,
+    ...shadow,
   },
+  hero: {
+    backgroundColor: colors.plum,
+    borderRadius: radius.hero,
+    padding: spacing.md,
+    overflow: 'hidden',
+    ...shadow,
+  },
+  heroEmber: {
+    position: 'absolute',
+    top: -70,
+    right: -50,
+    width: 190,
+    height: 190,
+    borderRadius: 95,
+    backgroundColor: colors.ember,
+    opacity: 0.45,
+  },
+  heroOrchid: {
+    position: 'absolute',
+    bottom: -80,
+    left: -60,
+    width: 210,
+    height: 210,
+    borderRadius: 105,
+    backgroundColor: colors.orchid,
+    opacity: 0.5,
+  },
+  heroContent: { gap: spacing.sm },
   pill: {
     borderRadius: radius.pill,
     paddingVertical: 16,
@@ -270,11 +353,16 @@ const styles = StyleSheet.create({
     minHeight: 52,
     justifyContent: 'center',
   },
-  pillEmber: { backgroundColor: colors.ember },
-  pillSlate: { backgroundColor: colors.slate },
-  pillGhost: { borderColor: colors.orchid, borderWidth: 1 },
+  pillEmber: { backgroundColor: colors.ember, ...shadow },
+  pillPlum: { backgroundColor: colors.plum, ...shadow },
+  pillGhost: {
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderWidth: 1,
+  },
   pillText: { color: colors.white, fontSize: 16, fontWeight: '600' },
-  pressed: { opacity: 0.8 },
+  pillTextGhost: { color: colors.plum },
+  pressed: { opacity: 0.92, transform: [{ scale: 0.97 }] },
   chip: {
     borderRadius: radius.chip,
     paddingHorizontal: 12,
@@ -282,7 +370,7 @@ const styles = StyleSheet.create({
     minWidth: 52,
     alignItems: 'center',
   },
-  chipText: { color: colors.white, fontFamily: mono, fontWeight: '700' },
+  chipText: { fontFamily: mono, fontWeight: '700' },
   switchRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -290,22 +378,23 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     minHeight: 44,
   },
-  switchLabel: { color: colors.white, fontSize: 14, flex: 1 },
+  switchLabel: { color: colors.ink, fontSize: 14, flex: 1 },
   disabledText: { color: colors.muted },
-  toggleRow: { flexDirection: 'row', gap: spacing.xs },
+  toggleRow: {
+    flexDirection: 'row',
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radius.chip,
+    padding: 4,
+    gap: 4,
+  },
   toggle: {
     flex: 1,
     borderRadius: radius.chip,
-    borderColor: colors.border,
-    borderWidth: 1,
     paddingVertical: 8,
     alignItems: 'center',
     minHeight: 36,
     justifyContent: 'center',
   },
-  toggleKeep: { backgroundColor: colors.orchid, borderColor: colors.orchid },
-  toggleReview: { backgroundColor: colors.slate, borderColor: colors.slate },
-  toggleCancel: { backgroundColor: colors.ember, borderColor: colors.ember },
+  toggleActive: { backgroundColor: colors.card, ...shadow },
   toggleText: { color: colors.muted, fontFamily: mono, fontSize: 12 },
-  toggleTextActive: { color: colors.white, fontWeight: '700' },
 });

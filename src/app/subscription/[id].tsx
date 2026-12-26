@@ -136,7 +136,7 @@ export default function SubscriptionDetail() {
       )}
       <PillButton
         label={t.keepSub}
-        variant="slate"
+        variant="plum"
         onPress={() => {
           setDecision(sub.id, 'keep');
           if (isCancelled) undoCancelled(sub.id);
@@ -149,14 +149,14 @@ export default function SubscriptionDetail() {
 }
 
 const styles = StyleSheet.create({
-  back: { color: colors.orchid, fontFamily: mono, fontSize: 16, paddingVertical: 8 },
+  back: { color: colors.plum, fontFamily: mono, fontSize: 16, paddingVertical: 8 },
   titleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: spacing.sm,
   },
-  title: { color: colors.white, fontFamily: mono, fontSize: 28, fontWeight: '700', flex: 1 },
+  title: { color: colors.ink, fontFamily: mono, fontSize: 28, fontWeight: '700', flex: 1 },
   muted: { color: colors.muted, fontSize: 15, lineHeight: 22 },
   historyRow: {
     flexDirection: 'row',
@@ -169,19 +169,19 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 12,
     borderRadius: 6,
-    backgroundColor: colors.panel,
+    backgroundColor: colors.surfaceMuted,
     overflow: 'hidden',
   },
   barFill: { height: '100%', borderRadius: 6 },
   historyAmount: {
-    color: colors.white,
+    color: colors.ink,
     fontFamily: mono,
     fontSize: 13,
     minWidth: 86,
     textAlign: 'right',
   },
   alert: { color: colors.ember, fontSize: 14, fontWeight: '600' },
-  step: { color: colors.white, fontSize: 15, lineHeight: 23 },
-  success: { color: colors.success, fontSize: 15, fontWeight: '600', lineHeight: 22 },
+  step: { color: colors.ink, fontSize: 15, lineHeight: 23 },
+  success: { color: colors.gain, fontSize: 15, fontWeight: '600', lineHeight: 22 },
   caption: { color: colors.muted, textAlign: 'center', fontSize: 13, lineHeight: 19 },
 });

@@ -32,7 +32,7 @@ export default function Onboarding() {
       {/* Demo only: real Plaid Link needs a dev build + backend link token.
           No bank is connected and no credentials are asked for here. */}
       <PillButton label={t.connectBank} onPress={enter} />
-      <PillButton label={t.exploreDemo} variant="slate" onPress={enter} />
+      <PillButton label={t.exploreDemo} variant="plum" onPress={enter} />
       <Text style={styles.caption}>{t.freeScan}</Text>
       <Text style={styles.caption}>{t.applePlanned}</Text>
     </Screen>
@@ -42,14 +42,14 @@ export default function Onboarding() {
 const styles = StyleSheet.create({
   logo: { width: 96, height: 96, borderRadius: 24, marginTop: spacing.md },
   wordmark: {
-    color: colors.white,
+    color: colors.plum,
     fontFamily: mono,
     fontSize: 20,
     fontWeight: '700',
     letterSpacing: 2,
   },
   hook: {
-    color: colors.white,
+    color: colors.ink,
     fontFamily: mono,
     fontSize: 34,
     fontWeight: '700',
@@ -57,6 +57,6 @@ const styles = StyleSheet.create({
   },
   hookAccent: { color: colors.orchid },
   body: { color: colors.muted, fontSize: 16, lineHeight: 24 },
-  cardBody: { color: colors.white, fontSize: 15, lineHeight: 22 },
+  cardBody: { color: colors.ink, fontSize: 15, lineHeight: 22 },
   caption: { color: colors.muted, textAlign: 'center', fontSize: 13 },
 });

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { Card, Screen, SectionLabel, TopRow } from '../../components';
+import { BloomHero, Card, Screen, SectionLabel, TopRow } from '../../components';
 import { formatCad, type Decision } from '../../data';
 import { useApp } from '../../state';
 import { colors, mono, spacing } from '../../theme';
@@ -28,17 +28,17 @@ export default function Totals() {
     <Screen>
       <TopRow />
       <SectionLabel>{t.totals}</SectionLabel>
-      <Card>
+      <BloomHero>
         <Text style={styles.big}>{formatCad(monthly, lang)}</Text>
-        <Text style={styles.muted}>{t.perMonth}</Text>
+        <Text style={styles.heroMuted}>{t.perMonth}</Text>
         <Text style={styles.big}>
           {formatCad(Math.round(monthly * 12), lang)}
         </Text>
-        <Text style={styles.muted}>{t.perYear}</Text>
-        <Text style={styles.muted}>
+        <Text style={styles.heroMuted}>{t.perYear}</Text>
+        <Text style={styles.heroMuted}>
           {t.decisionCounts(counts.keep, counts.review, counts.cancel)}
         </Text>
-      </Card>
+      </BloomHero>
       <Card style={styles.savingsCard}>
         <SectionLabel>{t.markedCancel.toUpperCase()}</SectionLabel>
         <Text style={styles.savings}>
@@ -86,9 +86,10 @@ export default function Totals() {
 const styles = StyleSheet.create({
   big: { color: colors.white, fontFamily: mono, fontSize: 30, fontWeight: '700' },
   muted: { color: colors.muted, fontSize: 14, lineHeight: 20 },
-  savingsCard: { borderColor: colors.ember },
+  heroMuted: { color: colors.orchidSoft, fontSize: 14, lineHeight: 20 },
+  savingsCard: { backgroundColor: colors.gainSoft, borderColor: colors.gainSoft },
   savings: {
-    color: colors.success,
+    color: colors.gain,
     fontFamily: mono,
     fontSize: 18,
     fontWeight: '700',
@@ -96,12 +97,12 @@ const styles = StyleSheet.create({
   },
   barRow: { gap: spacing.xs },
   barLabelRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  name: { color: colors.white, fontSize: 15 },
+  name: { color: colors.ink, fontSize: 15 },
   amount: { color: colors.muted, fontFamily: mono, fontSize: 13 },
   barTrack: {
     height: 10,
     borderRadius: 5,
-    backgroundColor: colors.panel,
+    backgroundColor: colors.surfaceMuted,
     overflow: 'hidden',
   },
   barFill: { height: '100%', borderRadius: 5 },

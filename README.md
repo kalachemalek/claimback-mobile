@@ -10,6 +10,13 @@ backend + the Quebec corporation.
 Design reference: `../claimback/assets/mobile-screens-figma.png` ·
 Report: `../claimback/MOBILE-APP-REPORT.md`
 
+UI design ported 2026-12-25 from the Lovable Claimback Prototype
+(claimback-prototype.lovable.app): light Cyber Bloom — lavender
+background, white cards with soft plum shadows, plum ink, orchid/ember
+accents with soft tints, gradient-bloom hero cards, segmented controls
+and pill chips. Functionality, demo data, EN/FR and CAD behaviour are
+unchanged; tokens live in `src/theme.ts`.
+
 ## Try it on your Android phone (Abd — 3 steps)
 
 1. Install **Expo Go** from the Google Play Store (free, no account

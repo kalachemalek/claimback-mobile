@@ -175,23 +175,23 @@ export default function AssetHoldingForm() {
 }
 
 const styles = StyleSheet.create({
-  back: { color: colors.orchid, fontFamily: mono, fontSize: 16, paddingVertical: 8 },
+  back: { color: colors.plum, fontFamily: mono, fontSize: 16, paddingVertical: 8 },
   intro: { color: colors.muted, fontSize: 14, lineHeight: 20 },
-  label: { color: colors.orchid, fontFamily: mono, fontSize: 13, letterSpacing: 1 },
+  label: { color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
   input: {
-    backgroundColor: colors.bgDeep,
+    backgroundColor: colors.card,
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: radius.card,
-    color: colors.white,
+    borderRadius: radius.input,
+    color: colors.ink,
     fontSize: 16,
     paddingHorizontal: spacing.md,
     paddingVertical: 14,
     minHeight: 52,
   },
   error: { color: colors.ember, fontSize: 14, fontWeight: '600' },
-  removeCard: { borderColor: colors.ember },
-  confirmText: { color: colors.white, fontSize: 15, fontWeight: '600' },
+  removeCard: { backgroundColor: colors.emberSoft, borderColor: colors.emberSoft },
+  confirmText: { color: colors.ink, fontSize: 15, fontWeight: '600' },
   confirmRow: { flexDirection: 'row', gap: spacing.sm },
   confirmBtn: { flex: 1 },
 });

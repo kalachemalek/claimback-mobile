@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
+  BloomHero,
   Card,
   DecisionToggle,
   PillButton,
@@ -42,8 +43,8 @@ export default function Dashboard() {
         {t.subsAlerts(subs.length, openAlerts.length)}
       </Text>
 
-      <Card style={styles.savingsCard}>
-        <SectionLabel>{t.savingsTitle}</SectionLabel>
+      <BloomHero>
+        <Text style={styles.heroCardLabel}>{t.savingsTitle}</Text>
         {cancelMonthly > 0 ? (
           <Text style={styles.savings}>
             {t.savingsLine(
@@ -52,16 +53,16 @@ export default function Dashboard() {
             )}
           </Text>
         ) : (
-          <Text style={styles.muted}>{t.savingsEmpty}</Text>
+          <Text style={styles.heroMuted}>{t.savingsEmpty}</Text>
         )}
-      </Card>
+      </BloomHero>
 
       <SectionLabel>{t.actionItems}</SectionLabel>
       {openAlerts.length === 0 ? (
         <Text style={styles.muted}>{t.noActionItems}</Text>
       ) : (
         openAlerts.map((alert) => (
-          <Card key={alert.id}>
+          <Card key={alert.id} style={styles.alertCard}>
             <Pressable
               accessibilityRole="button"
               disabled={!alert.subId}
@@ -122,30 +123,42 @@ export default function Dashboard() {
 }
 
 const styles = StyleSheet.create({
-  heroLabel: { color: colors.muted, fontSize: 15 },
+  heroLabel: {
+    color: colors.muted,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
   hero: {
-    color: colors.white,
+    color: colors.ink,
     fontFamily: mono,
     fontSize: 44,
     fontWeight: '700',
-    textShadowColor: colors.orchid,
-    textShadowRadius: 18,
-    textShadowOffset: { width: 0, height: 0 },
   },
+  heroCardLabel: {
+    color: colors.orchidSoft,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
+  heroMuted: { color: colors.orchidSoft, fontSize: 14, lineHeight: 20 },
   muted: { color: colors.muted, fontSize: 14, lineHeight: 20 },
-  savingsCard: { borderColor: colors.ember },
   savings: {
-    color: colors.success,
+    color: colors.white,
     fontFamily: mono,
     fontSize: 18,
     fontWeight: '700',
     lineHeight: 26,
   },
-  alertTitle: { color: colors.warning, fontSize: 16, fontWeight: '700' },
-  alertBody: { color: colors.white, fontSize: 14, lineHeight: 20, marginTop: 4 },
+  alertCard: { backgroundColor: colors.emberSoft, borderColor: colors.emberSoft },
+  alertTitle: { color: colors.ember, fontSize: 16, fontWeight: '700' },
+  alertBody: { color: colors.ink, fontSize: 14, lineHeight: 20, marginTop: 4 },
   resolveBtn: {
     alignSelf: 'flex-start',
-    borderColor: colors.success,
+    backgroundColor: colors.card,
+    borderColor: colors.gain,
     borderWidth: 1,
     borderRadius: 999,
     paddingHorizontal: 14,
@@ -153,14 +166,14 @@ const styles = StyleSheet.create({
     minHeight: 36,
     justifyContent: 'center',
   },
-  resolveText: { color: colors.success, fontFamily: mono, fontSize: 12 },
+  resolveText: { color: colors.gain, fontFamily: mono, fontSize: 12 },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: spacing.sm,
   },
-  name: { color: colors.white, fontSize: 17, fontWeight: '600', flex: 1 },
-  amount: { color: colors.white, fontFamily: mono, fontSize: 14 },
-  cancelledTag: { color: colors.success, fontSize: 13, marginTop: 2 },
+  name: { color: colors.ink, fontSize: 17, fontWeight: '600', flex: 1 },
+  amount: { color: colors.ink, fontFamily: mono, fontSize: 14 },
+  cancelledTag: { color: colors.gain, fontSize: 13, marginTop: 2 },
 });

@@ -106,15 +106,15 @@ export default function AddSubscription() {
 }
 
 const styles = StyleSheet.create({
-  back: { color: colors.orchid, fontFamily: mono, fontSize: 16, paddingVertical: 8 },
+  back: { color: colors.plum, fontFamily: mono, fontSize: 16, paddingVertical: 8 },
   intro: { color: colors.muted, fontSize: 14, lineHeight: 20 },
-  label: { color: colors.orchid, fontFamily: mono, fontSize: 13, letterSpacing: 1 },
+  label: { color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
   input: {
-    backgroundColor: colors.bgDeep,
+    backgroundColor: colors.card,
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: radius.card,
-    color: colors.white,
+    borderRadius: radius.input,
+    color: colors.ink,
     fontSize: 16,
     paddingHorizontal: spacing.md,
     paddingVertical: 14,

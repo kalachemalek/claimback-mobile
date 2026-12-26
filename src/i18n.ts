@@ -69,7 +69,7 @@ const en = {
   addIntro:
     'Demo only — saved on this phone in memory, lost when the app reloads. Nothing is sent anywhere.',
   fieldName: 'Name',
-  fieldNamePlaceholder: 'e.g. Netflix',
+  fieldNamePlaceholder: 'e.g. Spotify',
   fieldAmount: 'Monthly amount (CAD)',
   fieldAmountPlaceholder: 'e.g. 16.99',
   fieldRenewal: 'Next renewal (YYYY-MM-DD)',
@@ -325,7 +325,7 @@ const fr: typeof en = {
   addIntro:
     'Démo seulement — gardé en mémoire sur ce téléphone, perdu au rechargement de l’app. Rien n’est envoyé nulle part.',
   fieldName: 'Nom',
-  fieldNamePlaceholder: 'ex. Netflix',
+  fieldNamePlaceholder: 'ex. Spotify',
   fieldAmount: 'Montant mensuel (CAD)',
   fieldAmountPlaceholder: 'ex. 16,99',
   fieldRenewal: 'Prochain renouvellement (AAAA-MM-JJ)',

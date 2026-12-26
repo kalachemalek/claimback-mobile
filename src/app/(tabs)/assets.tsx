@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
+  BloomHero,
   Card,
   PillButton,
   Screen,
@@ -57,7 +58,7 @@ export default function Assets() {
   const cashPct = total === 0 ? 0 : (cash / total) * 100;
   const stocksPct = total === 0 ? 0 : (stocks / total) * 100;
   const propertyPct = total === 0 ? 0 : (propertyTotal / total) * 100;
-  const gainColor = gain >= 0 ? colors.success : colors.ember;
+  const gainColor = gain >= 0 ? colors.gainSoft : colors.emberSoft;
   const signed = (amount: number) =>
     `${amount > 0 ? '+' : ''}${formatCad(amount, lang)}`;
   const sharesFmt = (shares: number) =>
@@ -71,12 +72,12 @@ export default function Assets() {
       <SectionLabel>{t.assets}</SectionLabel>
       <Text style={styles.intro}>{t.assetsIntro}</Text>
 
-      <Card>
+      <BloomHero>
         <Text style={styles.heroLabel}>{t.netWorth}</Text>
         <Text
           style={[
             styles.big,
-            netWorth < 0 && { color: colors.ember },
+            netWorth < 0 && { color: colors.emberSoft },
           ]}
         >
           {netWorth < 0 ? '−' : ''}
@@ -84,35 +85,35 @@ export default function Assets() {
         </Text>
         <View style={styles.splitRow}>
           <View style={styles.splitCol}>
-            <Text style={styles.muted}>{t.totalAssets}</Text>
+            <Text style={styles.heroMuted}>{t.totalAssets}</Text>
             <Text style={styles.splitAmount}>{formatCad(total, lang)}</Text>
           </View>
           <View style={styles.splitCol}>
-            <Text style={styles.muted}>{t.totalLiabilities}</Text>
-            <Text style={[styles.splitAmount, { color: colors.ember }]}>
+            <Text style={styles.heroMuted}>{t.totalLiabilities}</Text>
+            <Text style={[styles.splitAmount, { color: colors.emberSoft }]}>
               −{formatCad(totalLiabilities, lang)}
             </Text>
           </View>
         </View>
         <View style={styles.splitRow}>
           <View style={styles.splitCol}>
-            <Text style={styles.muted}>{t.cashLabel}</Text>
+            <Text style={styles.heroMuted}>{t.cashLabel}</Text>
             <Text style={styles.splitAmount}>{formatCad(cash, lang)}</Text>
           </View>
           <View style={styles.splitCol}>
-            <Text style={styles.muted}>{t.stocksLabel}</Text>
+            <Text style={styles.heroMuted}>{t.stocksLabel}</Text>
             <Text style={styles.splitAmount}>{formatCad(stocks, lang)}</Text>
           </View>
         </View>
         <View style={styles.splitRow}>
           <View style={styles.splitCol}>
-            <Text style={styles.muted}>{t.propertyLabel}</Text>
+            <Text style={styles.heroMuted}>{t.propertyLabel}</Text>
             <Text style={styles.splitAmount}>
               {formatCad(propertyTotal, lang)}
             </Text>
           </View>
           <View style={styles.splitCol}>
-            <Text style={styles.muted}>{t.monthlyDebtPayments}</Text>
+            <Text style={styles.heroMuted}>{t.monthlyDebtPayments}</Text>
             <Text style={styles.splitAmount}>
               {formatCad(monthlyDebt, lang)}
             </Text>
@@ -121,10 +122,10 @@ export default function Assets() {
         <Text style={[styles.gain, { color: gainColor }]}>
           {t.totalGain}: {signed(gain)} ({formatPercent(gainPct, lang)})
         </Text>
-        <Text style={styles.muted}>
+        <Text style={styles.heroMuted}>
           {t.monthlyDebtPayments}: {t.perMonthDebt(formatCad(monthlyDebt, lang))}
         </Text>
-      </Card>
+      </BloomHero>
 
       <Card>
         <SectionLabel>{t.allocation}</SectionLabel>
@@ -196,7 +197,7 @@ export default function Assets() {
       )}
       <PillButton
         label={t.addAccount}
-        variant="slate"
+        variant="plum"
         onPress={() => router.push('/asset-account')}
       />
 
@@ -239,7 +240,7 @@ export default function Assets() {
                         styles.gain,
                         {
                           color:
-                            hGain >= 0 ? colors.success : colors.ember,
+                            hGain >= 0 ? colors.gain : colors.ember,
                         },
                       ]}
                     >
@@ -255,7 +256,7 @@ export default function Assets() {
       )}
       <PillButton
         label={t.addHolding}
-        variant="slate"
+        variant="plum"
         onPress={() => router.push('/asset-holding')}
       />
 
@@ -318,7 +319,7 @@ export default function Assets() {
                         styles.gain,
                         {
                           color:
-                            equity >= 0 ? colors.success : colors.ember,
+                            equity >= 0 ? colors.gain : colors.ember,
                         },
                       ]}
                     >
@@ -341,7 +342,7 @@ export default function Assets() {
       )}
       <PillButton
         label={t.addProperty}
-        variant="slate"
+        variant="plum"
         onPress={() => router.push('/asset-property')}
       />
 
@@ -433,7 +434,7 @@ export default function Assets() {
       )}
       <PillButton
         label={t.addLoan}
-        variant="slate"
+        variant="plum"
         onPress={() =>
           router.push({
             pathname: '/asset-liability',
@@ -443,7 +444,7 @@ export default function Assets() {
       />
       <PillButton
         label={t.addMortgage}
-        variant="slate"
+        variant="plum"
         onPress={() =>
           router.push({
             pathname: '/asset-liability',
@@ -458,11 +459,13 @@ export default function Assets() {
 const styles = StyleSheet.create({
   intro: { color: colors.muted, fontSize: 14, lineHeight: 20 },
   heroLabel: {
-    color: colors.orchid,
-    fontFamily: mono,
-    fontSize: 13,
-    letterSpacing: 1,
+    color: colors.orchidSoft,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
   },
+  heroMuted: { color: colors.orchidSoft, fontSize: 14, lineHeight: 20 },
   big: { color: colors.white, fontFamily: mono, fontSize: 34, fontWeight: '700' },
   splitRow: { flexDirection: 'row', gap: spacing.md },
   splitCol: { flex: 1, gap: 2 },
@@ -478,7 +481,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     height: 14,
     borderRadius: 7,
-    backgroundColor: colors.panel,
+    backgroundColor: colors.surfaceMuted,
     overflow: 'hidden',
   },
   allocCash: { height: '100%', backgroundColor: colors.slate },
@@ -491,7 +494,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   legendCash: { color: colors.muted, fontFamily: mono, fontSize: 12 },
-  legendStocks: { color: colors.orchid, fontFamily: mono, fontSize: 12 },
+  legendStocks: { color: colors.plum, fontFamily: mono, fontSize: 12 },
   legendProperty: { color: colors.warning, fontFamily: mono, fontSize: 12 },
   allocMortgage: { height: '100%', backgroundColor: colors.ember },
   allocLoans: { height: '100%', backgroundColor: colors.warning },
@@ -503,12 +506,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  name: { color: colors.white, fontSize: 16, fontWeight: '600', flex: 1 },
+  name: { color: colors.ink, fontSize: 16, fontWeight: '600', flex: 1 },
   ticker: {
-    color: colors.white,
+    color: colors.ink,
     fontFamily: mono,
     fontSize: 18,
     fontWeight: '700',
   },
-  amount: { color: colors.white, fontFamily: mono, fontSize: 16, fontWeight: '700' },
+  amount: { color: colors.ink, fontFamily: mono, fontSize: 16, fontWeight: '700' },
 });
