@@ -15,7 +15,7 @@ type Mode = 'login' | 'register' | 'reset' | 'verify';
  * sent or stored. Wiring follows API-CONTRACT.md via src/api.ts.
  */
 export default function Auth() {
-  const { t, lang } = useApp();
+  const { t, lang, setLang } = useApp();
   const [mode, setMode] = useState<Mode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,16 +41,18 @@ export default function Auth() {
     setBusy(true);
     try {
       if (mode === 'register') {
-        await api.register({
+        const created = await api.register({
           email: email.trim(),
           password,
-          language: lang,
+          language: lang === 'fr' ? 'fr-CA' : 'en-CA',
           consent_scopes: ['waitlist'],
         });
+        setLang(created.language);
         setMessage(t.authRegistered);
         setMode('verify');
       } else if (mode === 'login') {
-        await api.login(email.trim(), password);
+        const session = await api.login(email.trim(), password);
+        setLang(session.user.language);
         // TODO at enable time: persist session_token in secure storage.
         router.replace('/(tabs)');
       } else if (mode === 'reset') {

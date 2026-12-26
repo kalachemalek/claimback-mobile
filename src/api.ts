@@ -1,8 +1,9 @@
 /**
  * Claimback backend API client (Frontend-owned UI layer).
  *
- * Reconciled 2026-12-26 with API-CONTRACT.md (Backend skeleton v0.1,
- * commit 0df7163, relayed via Coding). Feature-flagged OFF by default:
+ * Reconciled 2026-12-26 with API-CONTRACT.md v0.2 (Backend commit
+ * 35ef51e, relayed via Coding): locale normalization, profile language
+ * on register/login, PATCH /me, consent scope allowlist, 422 errors[]. Feature-flagged OFF by default:
  * the backend is local only, not deployed yet. Until Abd approves
  * hosting and the flag + URL are set, every call fails closed with
  * ApiDisabledError and the UI keeps its honest "not connected / demo
@@ -28,35 +29,50 @@ export class ApiDisabledError extends Error {
   }
 }
 
+export interface ApiFieldError {
+  field: string;
+  message: string;
+}
+
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  /** Validation detail on 422 (contract v0.2 errors[]). */
+  errors: ApiFieldError[];
+  constructor(status: number, message: string, errors: ApiFieldError[] = []) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.errors = errors;
   }
 }
 
+/** Profile language as stored/returned by the backend. */
 export type Language = 'en' | 'fr';
+/** Locales the backend accepts and normalizes to en/fr (v0.2). */
+export type LocaleInput = Language | 'en-CA' | 'fr-CA' | 'en_CA' | 'fr_FR';
+/** Consent scope allowlist (v0.2); unknown scope returns 422. */
+export type ConsentScope = 'waitlist' | 'gmail' | 'plaid' | 'marketing';
 
 export interface RegisterInput {
   email: string;
   /** 12+ characters (contract validation). */
   password: string;
   /** UI language at signup, so the profile defaults correctly. */
-  language: Language;
-  consent_scopes: string[];
+  language: LocaleInput;
+  consent_scopes: ConsentScope[];
 }
 
 export interface RegisterResult {
   id: string;
   email: string;
+  language: Language;
   verification_email_sent: boolean;
 }
 
 export interface LoginResult {
   session_token: string;
   token_type: 'bearer';
+  user: MeResult;
 }
 
 export interface MeResult {
@@ -67,14 +83,14 @@ export interface MeResult {
 }
 
 export interface ConsentRecord {
-  scope: string;
+  scope: ConsentScope;
   granted: 0 | 1;
   policy_version: string;
   created_at: string;
 }
 
 async function request<T>(
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'PATCH',
   path: string,
   body?: unknown,
   sessionToken?: string,
@@ -98,13 +114,18 @@ async function request<T>(
       // Contract errors are {"detail": "message"}; login/reset responses
       // are already generic server-side (no account-existence leak).
       let detail = 'Request failed. Please try again.';
+      let errors: ApiFieldError[] = [];
       try {
-        const data = (await res.json()) as { detail?: string };
+        const data = (await res.json()) as {
+          detail?: string;
+          errors?: ApiFieldError[];
+        };
         if (data.detail) detail = data.detail;
+        if (Array.isArray(data.errors)) errors = data.errors;
       } catch {
         // keep generic message
       }
-      throw new ApiError(res.status, detail);
+      throw new ApiError(res.status, detail, errors);
     }
     return (await res.json()) as T;
   } finally {
@@ -125,6 +146,8 @@ export const api = {
     request<{ logged_out: true }>('POST', '/auth/logout', {}, sessionToken),
   me: (sessionToken: string) =>
     request<MeResult>('GET', '/me', undefined, sessionToken),
+  updateLanguage: (sessionToken: string, language: LocaleInput) =>
+    request<MeResult>('PATCH', '/me', { language }, sessionToken),
   requestPasswordReset: (email: string) =>
     // Contract body includes password: "" and always returns accepted.
     request<{ accepted: true }>('POST', '/auth/password-reset/request', {
@@ -136,8 +159,8 @@ export const api = {
       token,
       new_password: newPassword,
     }),
-  recordConsent: (sessionToken: string, scope: string, granted: boolean) =>
-    request<{ recorded: true; scope: string; granted: boolean }>(
+  recordConsent: (sessionToken: string, scope: ConsentScope, granted: boolean) =>
+    request<{ recorded: true; scope: ConsentScope; granted: boolean }>(
       'POST',
       '/consents',
       { scope, granted },
