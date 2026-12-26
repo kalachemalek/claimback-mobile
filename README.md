@@ -56,18 +56,23 @@ the phone. Stop the server with `Ctrl+C`.
 - **Add subscription** — name, monthly CAD amount (accepts `16.99` or
   `16,99`), next renewal date, validation in EN/FR; saved to local
   state and opens its detail screen.
-- **Assets** — net worth CAD (assets − liabilities), cash-vs-stocks
-  allocation bar, demo bank accounts (name/type/balance), stock
-  holdings (ticker/shares/avg cost/demo price/value/gain-loss $ + %),
-  and loans + mortgage (type/property, lender, balance owing, rate %,
-  monthly payment, amortization years) with debt-breakdown bar and
-  monthly debt-payments total; add / edit / remove forms with EN/FR
-  validation. Seed: assets $25,469.55 − liabilities $386,690.55
+- **Assets** — net worth CAD (assets − liabilities),
+  cash/stocks/property allocation bar, demo bank accounts
+  (name/type/balance), stock holdings (ticker/shares/avg cost/demo
+  price/value/gain-loss $ + %), properties (label/type/estimated
+  value/purchase price+year/city-area, optional linked mortgage with
+  equity = value − mortgage balance), and loans + mortgage
+  (type/property, lender, balance owing, rate %, monthly payment,
+  amortization years) with debt-breakdown bar and monthly
+  debt-payments total; add / edit / remove forms with EN/FR
+  validation. Seed: assets $545,469.55 (cash $12,150.75 + stocks
+  $13,318.80 + condo estimate $520,000) − liabilities $386,690.55
   (mortgage $365,000 + auto $18,450 + card $3,240.55) = net worth
-  −$361,221 CAD, $2,692/month debt payments (home value not counted).
+  $158,779 CAD, condo equity $155,000, $2,692/month debt payments.
   Manual/demo data only: no real bank or lender connected, prices
-  are invented demo numbers (not live), no trading. Not the Trading
-  agent's paper account.
+  are invented demo numbers (not live), property values are manual
+  estimates (not appraisals, no exact address stored), no trading.
+  Not the Trading agent's paper account.
 - **Settings** — Profile / Notifications (global reminders toggle) /
   Appearance & language (Calmer theme + EN/FR) / Security / Bank
   (honest "no bank connected · demo data") / Data & privacy (reset
@@ -107,13 +112,14 @@ the phone. Stop the server with `Ctrl+C`.
 | `src/app/(tabs)/index.tsx` | Dashboard — hero, live savings, action items, keep/review/cancel |
 | `src/app/(tabs)/radar.tsx` | Renewal Radar — countdowns, reminder switches, push preview |
 | `src/app/(tabs)/totals.tsx` | Totals — monthly/yearly, savings, after-cancelling, bars |
-| `src/app/(tabs)/assets.tsx` | Assets — net worth CAD, allocation, demo accounts + holdings + loans/mortgage |
+| `src/app/(tabs)/assets.tsx` | Assets — net worth CAD, allocation, demo accounts + holdings + properties + loans/mortgage |
 | `src/app/(tabs)/settings.tsx` | Settings windows — language, reminders, honest demo/Plaid labels, reset |
 | `src/app/subscription/[id].tsx` | Detail — price history, cancel steps, I-cancelled/undo |
 | `src/app/add.tsx` | Add subscription form (local state) |
 | `src/app/asset-account.tsx` | Add/edit/remove bank account form (local state) |
 | `src/app/asset-holding.tsx` | Add/edit/remove holding form (local state) |
 | `src/app/asset-liability.tsx` | Add/edit/remove loan or mortgage form (local state) |
+| `src/app/asset-property.tsx` | Add/edit/remove property form, linked mortgage for equity (local state) |
 
 Demo data mirrors the Figma screens: Kling ≈ $46 CAD renews Jan 21,
 ChatGPT Jan 21, iCloud+ $1.29 CAD, Google One ≈ $13 CAD Jan 22, plus

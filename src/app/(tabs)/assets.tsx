@@ -14,18 +14,24 @@ import {
   holdingGain,
   holdingGainPct,
   holdingValue,
+  linkedMortgage,
+  propertyEquity,
 } from '../../data';
 import { useApp } from '../../state';
 import { colors, mono, spacing } from '../../theme';
 
 export default function Assets() {
-  const { t, lang, accounts, holdings, liabilities } = useApp();
+  const { t, lang, accounts, holdings, liabilities, properties } = useApp();
   const cash = accounts.reduce((sum, a) => sum + a.balanceCad, 0);
   const stocks = holdings.reduce((sum, h) => sum + holdingValue(h), 0);
   const stocksCost = holdings.reduce((sum, h) => sum + holdingCost(h), 0);
   const gain = stocks - stocksCost;
   const gainPct = stocksCost === 0 ? 0 : (gain / stocksCost) * 100;
-  const total = cash + stocks;
+  const propertyTotal = properties.reduce(
+    (sum, prop) => sum + prop.estimatedValueCad,
+    0,
+  );
+  const total = cash + stocks + propertyTotal;
   const totalLiabilities = liabilities.reduce(
     (sum, l) => sum + l.balanceCad,
     0,
@@ -50,6 +56,7 @@ export default function Assets() {
     })}${lang === 'fr' ? ' %' : '%'}`;
   const cashPct = total === 0 ? 0 : (cash / total) * 100;
   const stocksPct = total === 0 ? 0 : (stocks / total) * 100;
+  const propertyPct = total === 0 ? 0 : (propertyTotal / total) * 100;
   const gainColor = gain >= 0 ? colors.success : colors.ember;
   const signed = (amount: number) =>
     `${amount > 0 ? '+' : ''}${formatCad(amount, lang)}`;
@@ -97,6 +104,20 @@ export default function Assets() {
             <Text style={styles.splitAmount}>{formatCad(stocks, lang)}</Text>
           </View>
         </View>
+        <View style={styles.splitRow}>
+          <View style={styles.splitCol}>
+            <Text style={styles.muted}>{t.propertyLabel}</Text>
+            <Text style={styles.splitAmount}>
+              {formatCad(propertyTotal, lang)}
+            </Text>
+          </View>
+          <View style={styles.splitCol}>
+            <Text style={styles.muted}>{t.monthlyDebtPayments}</Text>
+            <Text style={styles.splitAmount}>
+              {formatCad(monthlyDebt, lang)}
+            </Text>
+          </View>
+        </View>
         <Text style={[styles.gain, { color: gainColor }]}>
           {t.totalGain}: {signed(gain)} ({formatPercent(gainPct, lang)})
         </Text>
@@ -120,6 +141,12 @@ export default function Assets() {
               { width: `${total === 0 ? 0 : Math.max(2, stocksPct)}%` },
             ]}
           />
+          <View
+            style={[
+              styles.allocProperty,
+              { width: `${total === 0 ? 0 : Math.max(2, propertyPct)}%` },
+            ]}
+          />
         </View>
         <View style={styles.allocLegend}>
           <Text style={styles.legendCash}>
@@ -128,6 +155,10 @@ export default function Assets() {
           <Text style={styles.legendStocks}>
             ● {t.stocksLabel}{' '}
             {formatPercent(stocksPct, lang).replace('+', '')}
+          </Text>
+          <Text style={styles.legendProperty}>
+            ● {t.propertyLabel}{' '}
+            {formatPercent(propertyPct, lang).replace('+', '')}
           </Text>
         </View>
       </Card>
@@ -226,6 +257,92 @@ export default function Assets() {
         label={t.addHolding}
         variant="slate"
         onPress={() => router.push('/asset-holding')}
+      />
+
+      <SectionLabel>{t.properties}</SectionLabel>
+      {properties.length === 0 ? (
+        <Text style={styles.muted}>{t.noProperties}</Text>
+      ) : (
+        [...properties]
+          .sort((a, b) => b.estimatedValueCad - a.estimatedValueCad)
+          .map((property) => {
+            const mortgage = linkedMortgage(property, liabilities);
+            const equity = propertyEquity(property, liabilities);
+            const valueChangePct =
+              property.purchasePriceCad && property.purchasePriceCad > 0
+                ? ((property.estimatedValueCad - property.purchasePriceCad) /
+                    property.purchasePriceCad) *
+                  100
+                : null;
+            return (
+              <Pressable
+                key={property.id}
+                accessibilityRole="button"
+                onPress={() =>
+                  router.push({
+                    pathname: '/asset-property',
+                    params: { id: property.id },
+                  })
+                }
+              >
+                <Card>
+                  <View style={styles.rowBetween}>
+                    <Text style={styles.name}>{property.name}</Text>
+                    <Text style={styles.amount}>
+                      {formatCad(property.estimatedValueCad, lang)}
+                    </Text>
+                  </View>
+                  <Text style={styles.muted}>
+                    {t.propertyType[property.type]}
+                    {property.cityArea ? ` · ${property.cityArea}` : ''} ·{' '}
+                    {t.tapToEdit}
+                  </Text>
+                  {property.purchasePriceCad ? (
+                    <Text style={styles.muted}>
+                      {property.purchaseYear
+                        ? t.purchaseLine(
+                            String(property.purchaseYear),
+                            formatCad(property.purchasePriceCad, lang),
+                          )
+                        : t.purchaseLineNoYear(
+                            formatCad(property.purchasePriceCad, lang),
+                          )}
+                      {valueChangePct !== null
+                        ? ` (${formatPercent(valueChangePct, lang)})`
+                        : ''}
+                    </Text>
+                  ) : null}
+                  {equity !== null && mortgage ? (
+                    <Text
+                      style={[
+                        styles.gain,
+                        {
+                          color:
+                            equity >= 0 ? colors.success : colors.ember,
+                        },
+                      ]}
+                    >
+                      {equity >= 0
+                        ? t.equityLine(
+                            formatCad(equity, lang),
+                            formatCad(mortgage.balanceCad, lang),
+                          )
+                        : t.equityNegative(
+                            `−${formatCad(Math.abs(equity), lang)}`,
+                          )}
+                    </Text>
+                  ) : (
+                    <Text style={styles.muted}>{t.unlinkedMortgage}</Text>
+                  )}
+                </Card>
+              </Pressable>
+            );
+          })
+      )}
+      <PillButton
+        label={t.addProperty}
+        variant="slate"
+        onPress={() => router.push('/asset-property')}
       />
 
       <SectionLabel>{t.liabilities}</SectionLabel>
@@ -366,6 +483,7 @@ const styles = StyleSheet.create({
   },
   allocCash: { height: '100%', backgroundColor: colors.slate },
   allocStocks: { height: '100%', backgroundColor: colors.orchid },
+  allocProperty: { height: '100%', backgroundColor: colors.warning },
   allocLegend: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -374,6 +492,7 @@ const styles = StyleSheet.create({
   },
   legendCash: { color: colors.muted, fontFamily: mono, fontSize: 12 },
   legendStocks: { color: colors.orchid, fontFamily: mono, fontSize: 12 },
+  legendProperty: { color: colors.warning, fontFamily: mono, fontSize: 12 },
   allocMortgage: { height: '100%', backgroundColor: colors.ember },
   allocLoans: { height: '100%', backgroundColor: colors.warning },
   legendMortgage: { color: colors.ember, fontFamily: mono, fontSize: 12 },

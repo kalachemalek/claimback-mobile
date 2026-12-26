@@ -11,6 +11,7 @@ import {
   seedAlerts,
   seedHoldings,
   seedLiabilities,
+  seedProperties,
   seedSubscriptions,
   type AccountType,
   type BankAccount,
@@ -20,6 +21,8 @@ import {
   type Liability,
   type LiabilityKind,
   type LoanType,
+  type Property,
+  type PropertyType,
   type Subscription,
 } from './data';
 import { strings, type Lang, type Strings } from './i18n';
@@ -46,6 +49,16 @@ export interface NewLiability {
   ratePct: number;
   monthlyPaymentCad: number;
   amortizationYears?: number;
+}
+
+export interface NewProperty {
+  name: string;
+  type: PropertyType;
+  estimatedValueCad: number;
+  purchasePriceCad?: number;
+  purchaseYear?: number;
+  cityArea?: string;
+  mortgageId?: string;
 }
 
 export interface NewHolding {
@@ -91,6 +104,11 @@ interface AppState {
   addLiability: (input: NewLiability) => string;
   updateLiability: (id: string, input: NewLiability) => void;
   removeLiability: (id: string) => void;
+  /** Demo/manual properties (seed + user-added, in-memory only). */
+  properties: Property[];
+  addProperty: (input: NewProperty) => string;
+  updateProperty: (id: string, input: NewProperty) => void;
+  removeProperty: (id: string) => void;
   resetDemo: () => void;
 }
 
@@ -117,6 +135,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [holdings, setHoldings] = useState<Holding[]>(seedHoldings);
   const [liabilities, setLiabilities] =
     useState<Liability[]>(seedLiabilities);
+  const [properties, setProperties] = useState<Property[]>(seedProperties);
 
   const value = useMemo<AppState>(
     () => ({
@@ -201,6 +220,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ),
       removeLiability: (id) =>
         setLiabilities((prev) => prev.filter((l) => l.id !== id)),
+      properties,
+      addProperty: (input) => {
+        const id = `prop-user-${Date.now().toString(36)}`;
+        setProperties((prev) => [...prev, { id, ...input }]);
+        return id;
+      },
+      updateProperty: (id, input) =>
+        setProperties((prev) =>
+          prev.map((prop) => (prop.id === id ? { ...prop, ...input } : prop)),
+        ),
+      removeProperty: (id) =>
+        setProperties((prev) => prev.filter((prop) => prop.id !== id)),
       resetDemo: () => {
         setSubs(seedSubscriptions);
         setDecisions(seedDecisions());
@@ -211,6 +242,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setAccounts(seedAccounts);
         setHoldings(seedHoldings);
         setLiabilities(seedLiabilities);
+        setProperties(seedProperties);
       },
     }),
     [
@@ -225,6 +257,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       accounts,
       holdings,
       liabilities,
+      properties,
     ],
   );
 

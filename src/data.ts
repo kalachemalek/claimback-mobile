@@ -374,9 +374,9 @@ export interface Liability {
 
 /**
  * Demo seed only — invented debts, labelled DEMO in the UI. No real
- * bank/lender is connected. Note: the home's value is not counted as
- * an asset here, so demo net worth is negative — honest arithmetic,
- * not a claim about anyone's real finances.
+ * bank/lender is connected. The demo condo's estimated value is
+ * counted under Properties below, so demo net worth is positive —
+ * honest arithmetic, not a claim about anyone's real finances.
  */
 export const seedLiabilities: Liability[] = [
   {
@@ -410,3 +410,64 @@ export const seedLiabilities: Liability[] = [
     monthlyPaymentCad: 95,
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Properties / home value (demo/manual only)
+// ---------------------------------------------------------------------------
+
+export type PropertyType = 'condo' | 'house' | 'duplex' | 'land' | 'other';
+
+export interface Property {
+  id: string;
+  /** Label only — no exact address required or stored. */
+  name: string;
+  type: PropertyType;
+  /** Owner's manual estimate in CAD — not an appraisal. */
+  estimatedValueCad: number;
+  purchasePriceCad?: number;
+  purchaseYear?: number;
+  /** City/area only, optional. */
+  cityArea?: string;
+  /** Optional link to a mortgage Liability id, for equity. */
+  mortgageId?: string;
+}
+
+/**
+ * Demo seed only — invented estimate, labelled DEMO in the UI. The
+ * condo value is a manual estimate, not an appraisal, and no real
+ * property/lender is connected. Equity = value − linked mortgage.
+ */
+export const seedProperties: Property[] = [
+  {
+    id: 'prop-condo',
+    name: 'Condo — Saint-Henri (demo)',
+    type: 'condo',
+    estimatedValueCad: 520000,
+    purchasePriceCad: 455000,
+    purchaseYear: 2021,
+    cityArea: 'Saint-Henri, Montréal',
+    mortgageId: 'liab-mortgage',
+  },
+];
+
+/** Linked mortgage for a property, if it still exists. */
+export const linkedMortgage = (
+  property: Property,
+  liabilities: Liability[],
+): Liability | undefined =>
+  property.mortgageId
+    ? liabilities.find(
+        (l) => l.id === property.mortgageId && l.kind === 'mortgage',
+      )
+    : undefined;
+
+/** Equity = estimated value − linked mortgage balance; null if unlinked. */
+export const propertyEquity = (
+  property: Property,
+  liabilities: Liability[],
+): number | null => {
+  const mortgage = linkedMortgage(property, liabilities);
+  return mortgage
+    ? property.estimatedValueCad - mortgage.balanceCad
+    : null;
+};
