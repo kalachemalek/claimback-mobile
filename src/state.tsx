@@ -10,12 +10,16 @@ import {
   seedAccounts,
   seedAlerts,
   seedHoldings,
+  seedLiabilities,
   seedSubscriptions,
   type AccountType,
   type BankAccount,
   type Decision,
   type DemoAlert,
   type Holding,
+  type Liability,
+  type LiabilityKind,
+  type LoanType,
   type Subscription,
 } from './data';
 import { strings, type Lang, type Strings } from './i18n';
@@ -31,6 +35,17 @@ export interface NewBankAccount {
   name: string;
   type: AccountType;
   balanceCad: number;
+}
+
+export interface NewLiability {
+  kind: LiabilityKind;
+  name: string;
+  loanType?: LoanType;
+  lender: string;
+  balanceCad: number;
+  ratePct: number;
+  monthlyPaymentCad: number;
+  amortizationYears?: number;
 }
 
 export interface NewHolding {
@@ -71,6 +86,11 @@ interface AppState {
   addHolding: (input: NewHolding) => string;
   updateHolding: (id: string, input: NewHolding) => void;
   removeHolding: (id: string) => void;
+  /** Demo/manual loans + mortgage (seed + user-added, in-memory only). */
+  liabilities: Liability[];
+  addLiability: (input: NewLiability) => string;
+  updateLiability: (id: string, input: NewLiability) => void;
+  removeLiability: (id: string) => void;
   resetDemo: () => void;
 }
 
@@ -95,6 +115,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [calmer, setCalmer] = useState(false);
   const [accounts, setAccounts] = useState<BankAccount[]>(seedAccounts);
   const [holdings, setHoldings] = useState<Holding[]>(seedHoldings);
+  const [liabilities, setLiabilities] =
+    useState<Liability[]>(seedLiabilities);
 
   const value = useMemo<AppState>(
     () => ({
@@ -167,6 +189,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ),
       removeHolding: (id) =>
         setHoldings((prev) => prev.filter((h) => h.id !== id)),
+      liabilities,
+      addLiability: (input) => {
+        const id = `liab-user-${Date.now().toString(36)}`;
+        setLiabilities((prev) => [...prev, { id, ...input }]);
+        return id;
+      },
+      updateLiability: (id, input) =>
+        setLiabilities((prev) =>
+          prev.map((l) => (l.id === id ? { ...l, ...input } : l)),
+        ),
+      removeLiability: (id) =>
+        setLiabilities((prev) => prev.filter((l) => l.id !== id)),
       resetDemo: () => {
         setSubs(seedSubscriptions);
         setDecisions(seedDecisions());
@@ -176,6 +210,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setRemindersEnabled(true);
         setAccounts(seedAccounts);
         setHoldings(seedHoldings);
+        setLiabilities(seedLiabilities);
       },
     }),
     [
@@ -189,6 +224,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       calmer,
       accounts,
       holdings,
+      liabilities,
     ],
   );
 

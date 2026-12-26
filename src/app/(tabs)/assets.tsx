@@ -19,13 +19,35 @@ import { useApp } from '../../state';
 import { colors, mono, spacing } from '../../theme';
 
 export default function Assets() {
-  const { t, lang, accounts, holdings } = useApp();
+  const { t, lang, accounts, holdings, liabilities } = useApp();
   const cash = accounts.reduce((sum, a) => sum + a.balanceCad, 0);
   const stocks = holdings.reduce((sum, h) => sum + holdingValue(h), 0);
   const stocksCost = holdings.reduce((sum, h) => sum + holdingCost(h), 0);
   const gain = stocks - stocksCost;
   const gainPct = stocksCost === 0 ? 0 : (gain / stocksCost) * 100;
   const total = cash + stocks;
+  const totalLiabilities = liabilities.reduce(
+    (sum, l) => sum + l.balanceCad,
+    0,
+  );
+  const netWorth = total - totalLiabilities;
+  const mortgageDebt = liabilities
+    .filter((l) => l.kind === 'mortgage')
+    .reduce((sum, l) => sum + l.balanceCad, 0);
+  const loanDebt = totalLiabilities - mortgageDebt;
+  const monthlyDebt = liabilities.reduce(
+    (sum, l) => sum + l.monthlyPaymentCad,
+    0,
+  );
+  const mortgagePct =
+    totalLiabilities === 0 ? 0 : (mortgageDebt / totalLiabilities) * 100;
+  const loanPct =
+    totalLiabilities === 0 ? 0 : (loanDebt / totalLiabilities) * 100;
+  const rateFmt = (rate: number) =>
+    `${rate.toLocaleString(lang === 'fr' ? 'fr-CA' : 'en-CA', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}${lang === 'fr' ? ' %' : '%'}`;
   const cashPct = total === 0 ? 0 : (cash / total) * 100;
   const stocksPct = total === 0 ? 0 : (stocks / total) * 100;
   const gainColor = gain >= 0 ? colors.success : colors.ember;
@@ -44,7 +66,27 @@ export default function Assets() {
 
       <Card>
         <Text style={styles.heroLabel}>{t.netWorth}</Text>
-        <Text style={styles.big}>{formatCad(total, lang)}</Text>
+        <Text
+          style={[
+            styles.big,
+            netWorth < 0 && { color: colors.ember },
+          ]}
+        >
+          {netWorth < 0 ? '−' : ''}
+          {formatCad(Math.abs(netWorth), lang)}
+        </Text>
+        <View style={styles.splitRow}>
+          <View style={styles.splitCol}>
+            <Text style={styles.muted}>{t.totalAssets}</Text>
+            <Text style={styles.splitAmount}>{formatCad(total, lang)}</Text>
+          </View>
+          <View style={styles.splitCol}>
+            <Text style={styles.muted}>{t.totalLiabilities}</Text>
+            <Text style={[styles.splitAmount, { color: colors.ember }]}>
+              −{formatCad(totalLiabilities, lang)}
+            </Text>
+          </View>
+        </View>
         <View style={styles.splitRow}>
           <View style={styles.splitCol}>
             <Text style={styles.muted}>{t.cashLabel}</Text>
@@ -57,6 +99,9 @@ export default function Assets() {
         </View>
         <Text style={[styles.gain, { color: gainColor }]}>
           {t.totalGain}: {signed(gain)} ({formatPercent(gainPct, lang)})
+        </Text>
+        <Text style={styles.muted}>
+          {t.monthlyDebtPayments}: {t.perMonthDebt(formatCad(monthlyDebt, lang))}
         </Text>
       </Card>
 
@@ -182,6 +227,113 @@ export default function Assets() {
         variant="slate"
         onPress={() => router.push('/asset-holding')}
       />
+
+      <SectionLabel>{t.liabilities}</SectionLabel>
+      {liabilities.length === 0 ? (
+        <Text style={styles.muted}>{t.noLiabilities}</Text>
+      ) : (
+        <>
+          <Card>
+            <SectionLabel>{t.debtBreakdown}</SectionLabel>
+            <View style={styles.allocTrack}>
+              <View
+                style={[
+                  styles.allocMortgage,
+                  {
+                    width: `${totalLiabilities === 0 ? 0 : Math.max(2, mortgagePct)}%`,
+                  },
+                ]}
+              />
+              <View
+                style={[
+                  styles.allocLoans,
+                  {
+                    width: `${totalLiabilities === 0 ? 0 : Math.max(2, loanPct)}%`,
+                  },
+                ]}
+              />
+            </View>
+            <View style={styles.allocLegend}>
+              <Text style={styles.legendMortgage}>
+                ● {t.mortgageLabel} {formatCad(mortgageDebt, lang)} (
+                {formatPercent(mortgagePct, lang).replace('+', '')})
+              </Text>
+              <Text style={styles.legendLoans}>
+                ● {t.loansLabel} {formatCad(loanDebt, lang)} (
+                {formatPercent(loanPct, lang).replace('+', '')})
+              </Text>
+            </View>
+            <Text style={styles.muted}>
+              {t.monthlyDebtPayments}:{' '}
+              {t.perMonthDebt(formatCad(monthlyDebt, lang))}
+            </Text>
+          </Card>
+          {[...liabilities]
+            .sort((a, b) => b.balanceCad - a.balanceCad)
+            .map((liability) => (
+              <Pressable
+                key={liability.id}
+                accessibilityRole="button"
+                onPress={() =>
+                  router.push({
+                    pathname: '/asset-liability',
+                    params: { id: liability.id },
+                  })
+                }
+              >
+                <Card>
+                  <View style={styles.rowBetween}>
+                    <Text style={styles.name}>{liability.name}</Text>
+                    <Text style={[styles.amount, { color: colors.ember }]}>
+                      −{formatCad(liability.balanceCad, lang)}
+                    </Text>
+                  </View>
+                  <Text style={styles.muted}>
+                    {liability.kind === 'mortgage'
+                      ? t.mortgageLabel
+                      : t.loanType[liability.loanType ?? 'other']}
+                    {liability.lender ? ` · ${liability.lender}` : ''} ·{' '}
+                    {t.tapToEdit}
+                  </Text>
+                  <Text style={styles.muted}>
+                    {t.owingLine(
+                      rateFmt(liability.ratePct),
+                      formatCad(liability.monthlyPaymentCad, lang),
+                    )}
+                    {liability.amortizationYears
+                      ? ` · ${t.amortizationLine(
+                          liability.amortizationYears.toLocaleString(
+                            lang === 'fr' ? 'fr-CA' : 'en-CA',
+                            { maximumFractionDigits: 1 },
+                          ),
+                        )}`
+                      : ''}
+                  </Text>
+                </Card>
+              </Pressable>
+            ))}
+        </>
+      )}
+      <PillButton
+        label={t.addLoan}
+        variant="slate"
+        onPress={() =>
+          router.push({
+            pathname: '/asset-liability',
+            params: { kind: 'loan' },
+          })
+        }
+      />
+      <PillButton
+        label={t.addMortgage}
+        variant="slate"
+        onPress={() =>
+          router.push({
+            pathname: '/asset-liability',
+            params: { kind: 'mortgage' },
+          })
+        }
+      />
     </Screen>
   );
 }
@@ -222,6 +374,10 @@ const styles = StyleSheet.create({
   },
   legendCash: { color: colors.muted, fontFamily: mono, fontSize: 12 },
   legendStocks: { color: colors.orchid, fontFamily: mono, fontSize: 12 },
+  allocMortgage: { height: '100%', backgroundColor: colors.ember },
+  allocLoans: { height: '100%', backgroundColor: colors.warning },
+  legendMortgage: { color: colors.ember, fontFamily: mono, fontSize: 12 },
+  legendLoans: { color: colors.warning, fontFamily: mono, fontSize: 12 },
   rowBetween: {
     flexDirection: 'row',
     justifyContent: 'space-between',

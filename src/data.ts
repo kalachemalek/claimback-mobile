@@ -346,3 +346,67 @@ export const holdingGain = (h: Holding): number =>
   holdingValue(h) - holdingCost(h);
 export const holdingGainPct = (h: Holding): number =>
   holdingCost(h) === 0 ? 0 : (holdingGain(h) / holdingCost(h)) * 100;
+
+// ---------------------------------------------------------------------------
+// Liabilities: loans + mortgage (demo/manual only)
+// ---------------------------------------------------------------------------
+
+export type LoanType = 'personal' | 'auto' | 'student' | 'creditCard' | 'other';
+export type LiabilityKind = 'loan' | 'mortgage';
+
+export interface Liability {
+  id: string;
+  kind: LiabilityKind;
+  /** Loan name, or property label for a mortgage. */
+  name: string;
+  /** Loans only. */
+  loanType?: LoanType;
+  lender: string;
+  /** Balance owing in CAD, entered manually. */
+  balanceCad: number;
+  /** Annual interest rate in percent, e.g. 4.79. */
+  ratePct: number;
+  /** Monthly payment in CAD. */
+  monthlyPaymentCad: number;
+  /** Mortgage only, optional. */
+  amortizationYears?: number;
+}
+
+/**
+ * Demo seed only — invented debts, labelled DEMO in the UI. No real
+ * bank/lender is connected. Note: the home's value is not counted as
+ * an asset here, so demo net worth is negative — honest arithmetic,
+ * not a claim about anyone's real finances.
+ */
+export const seedLiabilities: Liability[] = [
+  {
+    id: 'liab-mortgage',
+    kind: 'mortgage',
+    name: 'Condo — Saint-Henri (demo)',
+    lender: 'Demo Bank',
+    balanceCad: 365000,
+    ratePct: 4.79,
+    monthlyPaymentCad: 2185,
+    amortizationYears: 22,
+  },
+  {
+    id: 'liab-auto',
+    kind: 'loan',
+    name: 'Auto loan (demo)',
+    loanType: 'auto',
+    lender: 'Demo Auto Finance',
+    balanceCad: 18450,
+    ratePct: 6.99,
+    monthlyPaymentCad: 412,
+  },
+  {
+    id: 'liab-card',
+    kind: 'loan',
+    name: 'Credit card (demo)',
+    loanType: 'creditCard',
+    lender: 'Demo Card',
+    balanceCad: 3240.55,
+    ratePct: 19.99,
+    monthlyPaymentCad: 95,
+  },
+];
