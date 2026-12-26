@@ -52,6 +52,7 @@ export function LangToggle() {
         <Pressable
           key={code}
           accessibilityRole="button"
+          accessibilityLabel={code === 'en' ? 'English' : 'Français'}
           accessibilityState={{ selected: lang === code }}
           onPress={() => setLang(code)}
           style={({ pressed }) => [
@@ -126,6 +127,7 @@ export function PillButton({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => [
         styles.pill,
@@ -145,10 +147,13 @@ export function PillButton({
 }
 
 export function CountdownChip({ days }: { days: number }) {
+  const { t } = useApp();
   const urgent = days <= 3;
   const soon = days <= 7;
   return (
     <View
+      accessible
+      accessibilityLabel={t.inDays(days)}
       style={[
         styles.chip,
         {
@@ -195,6 +200,7 @@ export function SwitchRow({
         {label}
       </Text>
       <Switch
+        accessibilityLabel={label}
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}
@@ -208,9 +214,9 @@ export function SwitchRow({
 
 const decisionOrder: Decision[] = ['keep', 'review', 'cancel'];
 const decisionTextColor: Record<Decision, string> = {
-  keep: colors.gain,
+  keep: colors.gainText,
   review: colors.slate,
-  cancel: colors.ember,
+  cancel: colors.emberText,
 };
 
 export function DecisionToggle({
@@ -234,6 +240,7 @@ export function DecisionToggle({
           <Pressable
             key={decision}
             accessibilityRole="button"
+            accessibilityLabel={labels[decision]}
             accessibilityState={{ selected: active }}
             onPress={() => onChange(decision)}
             style={({ pressed }) => [
@@ -277,7 +284,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   badgeText: {
-    color: colors.ember,
+    color: colors.emberText,
     fontFamily: mono,
     fontSize: 11,
     fontWeight: '700',
@@ -294,7 +301,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.chip,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    minHeight: 32,
+    minHeight: 44,
+    minWidth: 48,
     justifyContent: 'center',
   },
   langBtnActive: { backgroundColor: colors.card, ...shadow },
@@ -353,7 +361,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     justifyContent: 'center',
   },
-  pillEmber: { backgroundColor: colors.ember, ...shadow },
+  pillEmber: { backgroundColor: colors.emberText, ...shadow },
   pillPlum: { backgroundColor: colors.plum, ...shadow },
   pillGhost: {
     backgroundColor: colors.card,
@@ -392,7 +400,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.chip,
     paddingVertical: 8,
     alignItems: 'center',
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
   },
   toggleActive: { backgroundColor: colors.card, ...shadow },

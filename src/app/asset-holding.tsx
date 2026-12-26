@@ -79,7 +79,12 @@ export default function AssetHoldingForm() {
 
   return (
     <Screen>
-      <Pressable accessibilityRole="button" onPress={() => router.back()}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t.back}
+        hitSlop={12}
+        onPress={() => router.back()}
+      >
         <Text style={styles.back}>{t.back}</Text>
       </Pressable>
       <TopRow />
@@ -94,6 +99,7 @@ export default function AssetHoldingForm() {
           <Card>
             <Text style={styles.label}>{t.fieldTicker}</Text>
             <TextInput
+              accessibilityLabel={t.fieldTicker}
               value={ticker}
               onChangeText={setTicker}
               placeholder={t.fieldTickerPlaceholder}
@@ -105,6 +111,7 @@ export default function AssetHoldingForm() {
             />
             <Text style={styles.label}>{t.fieldShares}</Text>
             <TextInput
+              accessibilityLabel={t.fieldShares}
               value={shares}
               onChangeText={setShares}
               placeholder={t.fieldSharesPlaceholder}
@@ -115,6 +122,7 @@ export default function AssetHoldingForm() {
             />
             <Text style={styles.label}>{t.fieldAvgCost}</Text>
             <TextInput
+              accessibilityLabel={t.fieldAvgCost}
               value={avgCost}
               onChangeText={setAvgCost}
               placeholder={t.fieldAvgCostPlaceholder}
@@ -125,6 +133,7 @@ export default function AssetHoldingForm() {
             />
             <Text style={styles.label}>{t.fieldDemoPrice}</Text>
             <TextInput
+              accessibilityLabel={t.fieldDemoPrice}
               value={demoPrice}
               onChangeText={setDemoPrice}
               placeholder={t.fieldDemoPricePlaceholder}
@@ -189,7 +198,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     minHeight: 52,
   },
-  error: { color: colors.ember, fontSize: 14, fontWeight: '600' },
+  error: { color: colors.emberText, fontSize: 14, fontWeight: '600' },
   removeCard: { backgroundColor: colors.emberSoft, borderColor: colors.emberSoft },
   confirmText: { color: colors.ink, fontSize: 15, fontWeight: '600' },
   confirmRow: { flexDirection: 'row', gap: spacing.sm },

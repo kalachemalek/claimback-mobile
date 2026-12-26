@@ -126,7 +126,12 @@ export default function AssetLiabilityForm() {
 
   return (
     <Screen>
-      <Pressable accessibilityRole="button" onPress={() => router.back()}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t.back}
+        hitSlop={12}
+        onPress={() => router.back()}
+      >
         <Text style={styles.back}>{t.back}</Text>
       </Pressable>
       <TopRow />
@@ -186,6 +191,7 @@ export default function AssetLiabilityForm() {
             ) : null}
             <Text style={styles.label}>{t.fieldLender}</Text>
             <TextInput
+              accessibilityLabel={t.fieldLender}
               value={lender}
               onChangeText={setLender}
               placeholder={t.fieldLenderPlaceholder}
@@ -196,6 +202,7 @@ export default function AssetLiabilityForm() {
             />
             <Text style={styles.label}>{t.fieldOwing}</Text>
             <TextInput
+              accessibilityLabel={t.fieldOwing}
               value={balance}
               onChangeText={setBalance}
               placeholder={t.fieldOwingPlaceholder}
@@ -206,6 +213,7 @@ export default function AssetLiabilityForm() {
             />
             <Text style={styles.label}>{t.fieldRate}</Text>
             <TextInput
+              accessibilityLabel={t.fieldRate}
               value={rate}
               onChangeText={setRate}
               placeholder={t.fieldRatePlaceholder}
@@ -216,6 +224,7 @@ export default function AssetLiabilityForm() {
             />
             <Text style={styles.label}>{t.fieldMonthlyPayment}</Text>
             <TextInput
+              accessibilityLabel={t.fieldMonthlyPayment}
               value={payment}
               onChangeText={setPayment}
               placeholder={t.fieldMonthlyPaymentPlaceholder}
@@ -229,6 +238,7 @@ export default function AssetLiabilityForm() {
               <>
                 <Text style={styles.label}>{t.fieldAmortization}</Text>
                 <TextInput
+                  accessibilityLabel={t.fieldAmortization}
                   value={amortization}
                   onChangeText={setAmortization}
                   placeholder={t.fieldAmortizationPlaceholder}
@@ -317,13 +327,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
   },
   typeBtnActive: { backgroundColor: colors.plum, borderColor: colors.plum },
   typeText: { color: colors.muted, fontFamily: mono, fontSize: 12 },
   typeTextActive: { color: colors.white, fontWeight: '700' },
-  error: { color: colors.ember, fontSize: 14, fontWeight: '600' },
+  error: { color: colors.emberText, fontSize: 14, fontWeight: '600' },
   removeCard: { backgroundColor: colors.emberSoft, borderColor: colors.emberSoft },
   confirmText: { color: colors.ink, fontSize: 15, fontWeight: '600' },
   confirmRow: { flexDirection: 'row', gap: spacing.sm },

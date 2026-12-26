@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
   legendProperty: { color: colors.warning, fontFamily: mono, fontSize: 12 },
   allocMortgage: { height: '100%', backgroundColor: colors.ember },
   allocLoans: { height: '100%', backgroundColor: colors.warning },
-  legendMortgage: { color: colors.ember, fontFamily: mono, fontSize: 12 },
+  legendMortgage: { color: colors.emberText, fontFamily: mono, fontSize: 12 },
   legendLoans: { color: colors.warning, fontFamily: mono, fontSize: 12 },
   rowBetween: {
     flexDirection: 'row',

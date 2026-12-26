@@ -59,7 +59,12 @@ export default function AddSubscription() {
 
   return (
     <Screen>
-      <Pressable accessibilityRole="button" onPress={() => router.back()}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t.back}
+        hitSlop={12}
+        onPress={() => router.back()}
+      >
         <Text style={styles.back}>{t.back}</Text>
       </Pressable>
       <TopRow />
@@ -68,6 +73,7 @@ export default function AddSubscription() {
       <Card>
         <Text style={styles.label}>{t.fieldName}</Text>
         <TextInput
+          accessibilityLabel={t.fieldName}
           value={name}
           onChangeText={setName}
           placeholder={t.fieldNamePlaceholder}
@@ -78,6 +84,7 @@ export default function AddSubscription() {
         />
         <Text style={styles.label}>{t.fieldAmount}</Text>
         <TextInput
+          accessibilityLabel={t.fieldAmount}
           value={amount}
           onChangeText={setAmount}
           placeholder={t.fieldAmountPlaceholder}
@@ -88,6 +95,7 @@ export default function AddSubscription() {
         />
         <Text style={styles.label}>{t.fieldRenewal}</Text>
         <TextInput
+          accessibilityLabel={t.fieldRenewal}
           value={renewal}
           onChangeText={setRenewal}
           placeholder={t.fieldRenewalPlaceholder}
@@ -120,5 +128,5 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     minHeight: 52,
   },
-  error: { color: colors.ember, fontSize: 14, fontWeight: '600' },
+  error: { color: colors.emberText, fontSize: 14, fontWeight: '600' },
 });

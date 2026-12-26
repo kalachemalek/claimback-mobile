@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     lineHeight: 42,
   },
-  hookAccent: { color: colors.orchid },
+  hookAccent: { color: colors.orchidText },
   body: { color: colors.muted, fontSize: 16, lineHeight: 24 },
   cardBody: { color: colors.ink, fontSize: 15, lineHeight: 22 },
   caption: { color: colors.muted, textAlign: 'center', fontSize: 13 },

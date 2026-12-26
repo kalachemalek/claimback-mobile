@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
     lineHeight: 26,
   },
   alertCard: { backgroundColor: colors.emberSoft, borderColor: colors.emberSoft },
-  alertTitle: { color: colors.ember, fontSize: 16, fontWeight: '700' },
+  alertTitle: { color: colors.emberText, fontSize: 16, fontWeight: '700' },
   alertBody: { color: colors.ink, fontSize: 14, lineHeight: 20, marginTop: 4 },
   resolveBtn: {
     alignSelf: 'flex-start',
@@ -163,10 +163,10 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 6,
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
   },
-  resolveText: { color: colors.gain, fontFamily: mono, fontSize: 12 },
+  resolveText: { color: colors.gainText, fontFamily: mono, fontSize: 12 },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -175,5 +175,5 @@ const styles = StyleSheet.create({
   },
   name: { color: colors.ink, fontSize: 17, fontWeight: '600', flex: 1 },
   amount: { color: colors.ink, fontFamily: mono, fontSize: 14 },
-  cancelledTag: { color: colors.gain, fontSize: 13, marginTop: 2 },
+  cancelledTag: { color: colors.gainText, fontSize: 13, marginTop: 2 },
 });

@@ -115,7 +115,12 @@ export default function AssetPropertyForm() {
 
   return (
     <Screen>
-      <Pressable accessibilityRole="button" onPress={() => router.back()}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t.back}
+        hitSlop={12}
+        onPress={() => router.back()}
+      >
         <Text style={styles.back}>{t.back}</Text>
       </Pressable>
       <TopRow />
@@ -130,6 +135,7 @@ export default function AssetPropertyForm() {
           <Card>
             <Text style={styles.label}>{t.fieldPropertyName}</Text>
             <TextInput
+              accessibilityLabel={t.fieldPropertyName}
               value={name}
               onChangeText={setName}
               placeholder={t.fieldPropertyNamePlaceholder}
@@ -164,6 +170,7 @@ export default function AssetPropertyForm() {
             </View>
             <Text style={styles.label}>{t.fieldEstimatedValue}</Text>
             <TextInput
+              accessibilityLabel={t.fieldEstimatedValue}
               value={value}
               onChangeText={setValue}
               placeholder={t.fieldEstimatedValuePlaceholder}
@@ -174,6 +181,7 @@ export default function AssetPropertyForm() {
             />
             <Text style={styles.label}>{t.fieldPurchasePrice}</Text>
             <TextInput
+              accessibilityLabel={t.fieldPurchasePrice}
               value={purchasePrice}
               onChangeText={setPurchasePrice}
               placeholder={t.fieldPurchasePricePlaceholder}
@@ -184,6 +192,7 @@ export default function AssetPropertyForm() {
             />
             <Text style={styles.label}>{t.fieldPurchaseYear}</Text>
             <TextInput
+              accessibilityLabel={t.fieldPurchaseYear}
               value={purchaseYear}
               onChangeText={setPurchaseYear}
               placeholder={t.fieldPurchaseYearPlaceholder}
@@ -194,6 +203,7 @@ export default function AssetPropertyForm() {
             />
             <Text style={styles.label}>{t.fieldCityArea}</Text>
             <TextInput
+              accessibilityLabel={t.fieldCityArea}
               value={cityArea}
               onChangeText={setCityArea}
               placeholder={t.fieldCityAreaPlaceholder}
@@ -316,13 +326,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
   },
   typeBtnActive: { backgroundColor: colors.plum, borderColor: colors.plum },
   typeText: { color: colors.muted, fontFamily: mono, fontSize: 12 },
   typeTextActive: { color: colors.white, fontWeight: '700' },
-  error: { color: colors.ember, fontSize: 14, fontWeight: '600' },
+  error: { color: colors.emberText, fontSize: 14, fontWeight: '600' },
   removeCard: { backgroundColor: colors.emberSoft, borderColor: colors.emberSoft },
   confirmText: { color: colors.ink, fontSize: 15, fontWeight: '600' },
   confirmRow: { flexDirection: 'row', gap: spacing.sm },

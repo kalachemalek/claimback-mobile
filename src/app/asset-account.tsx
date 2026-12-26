@@ -59,7 +59,12 @@ export default function AssetAccountForm() {
 
   return (
     <Screen>
-      <Pressable accessibilityRole="button" onPress={() => router.back()}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t.back}
+        hitSlop={12}
+        onPress={() => router.back()}
+      >
         <Text style={styles.back}>{t.back}</Text>
       </Pressable>
       <TopRow />
@@ -74,6 +79,7 @@ export default function AssetAccountForm() {
           <Card>
             <Text style={styles.label}>{t.fieldAccountName}</Text>
             <TextInput
+              accessibilityLabel={t.fieldAccountName}
               value={name}
               onChangeText={setName}
               placeholder={t.fieldAccountNamePlaceholder}
@@ -108,6 +114,7 @@ export default function AssetAccountForm() {
             </View>
             <Text style={styles.label}>{t.fieldBalance}</Text>
             <TextInput
+              accessibilityLabel={t.fieldBalance}
               value={balance}
               onChangeText={setBalance}
               placeholder={t.fieldBalancePlaceholder}
@@ -180,13 +187,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
   },
   typeBtnActive: { backgroundColor: colors.plum, borderColor: colors.plum },
   typeText: { color: colors.muted, fontFamily: mono, fontSize: 12 },
   typeTextActive: { color: colors.white, fontWeight: '700' },
-  error: { color: colors.ember, fontSize: 14, fontWeight: '600' },
+  error: { color: colors.emberText, fontSize: 14, fontWeight: '600' },
   removeCard: { backgroundColor: colors.emberSoft, borderColor: colors.emberSoft },
   confirmText: { color: colors.ink, fontSize: 15, fontWeight: '600' },
   confirmRow: { flexDirection: 'row', gap: spacing.sm },

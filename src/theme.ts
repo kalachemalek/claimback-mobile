@@ -28,6 +28,11 @@ export const colors = {
   gainSoft: '#E4F5EE',
   warning: '#B45309',
   warningSoft: '#FEF3E2',
+  // Text-safe variants (WCAG AA >=4.5:1 on white/soft tints); brand
+  // orchid/ember/gain stay for graphics, bars and large display only.
+  emberText: '#B93A26',
+  orchidText: '#9C3FA0',
+  gainText: '#147A55',
   white: '#FFFFFF',
   // Legacy aliases (pre-port token names still referenced by screens)
   purple: '#412653', // = plum

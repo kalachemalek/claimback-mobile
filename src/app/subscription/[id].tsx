@@ -48,7 +48,12 @@ export default function SubscriptionDetail() {
 
   return (
     <Screen>
-      <Pressable accessibilityRole="button" onPress={() => router.back()}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t.back}
+        hitSlop={12}
+        onPress={() => router.back()}
+      >
         <Text style={styles.back}>{t.back}</Text>
       </Pressable>
       <TopRow />
@@ -180,8 +185,8 @@ const styles = StyleSheet.create({
     minWidth: 86,
     textAlign: 'right',
   },
-  alert: { color: colors.ember, fontSize: 14, fontWeight: '600' },
+  alert: { color: colors.emberText, fontSize: 14, fontWeight: '600' },
   step: { color: colors.ink, fontSize: 15, lineHeight: 23 },
-  success: { color: colors.gain, fontSize: 15, fontWeight: '600', lineHeight: 22 },
+  success: { color: colors.gainText, fontSize: 15, fontWeight: '600', lineHeight: 22 },
   caption: { color: colors.muted, textAlign: 'center', fontSize: 13, lineHeight: 19 },
 });
