@@ -21,15 +21,19 @@
     "name": "Claimback",
     "orientation": "portrait",
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#412653",
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "imageWidth": 200
+        }
+      ]
     ],
     "scheme": "claimback",
     "slug": "claimback",
-    "splash": {
-      "backgroundColor": "#412653",
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain"
-    },
     "userInterfaceStyle": "light",
     "version": "0.1.0",
     "web": {
