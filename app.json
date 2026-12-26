@@ -34,6 +34,17 @@
     "version": "0.1.0",
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "owner": "kalachemaleks-team",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "1b4fc012-bc43-4074-994c-6a82295a737f"
+      }
     }
   }
 }
