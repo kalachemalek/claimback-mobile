@@ -6,11 +6,11 @@ import { colors } from '../theme';
 export default function RootLayout() {
   return (
     <AppProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: colors.purple },
+          contentStyle: { backgroundColor: colors.bg },
         }}
       />
     </AppProvider>
