@@ -1,24 +1,21 @@
 import { router } from 'expo-router';
-import { Image, StyleSheet, Text, View } from 'react-native';
-import { Card, DemoBadge, PillButton, Screen, SectionLabel } from '../components';
+import { Image, StyleSheet, Text } from 'react-native';
+import {
+  Card,
+  PillButton,
+  Screen,
+  SectionLabel,
+  TopRow,
+} from '../components';
 import { useApp } from '../state';
 import { colors, mono, spacing } from '../theme';
 
 export default function Onboarding() {
-  const { t, lang, setLang } = useApp();
+  const { t } = useApp();
   const enter = () => router.replace('/(tabs)');
   return (
     <Screen>
-      <View style={styles.topRow}>
-        <DemoBadge />
-        <Text
-          accessibilityRole="button"
-          onPress={() => setLang(lang === 'en' ? 'fr' : 'en')}
-          style={styles.lang}
-        >
-          {lang === 'en' ? 'FR' : 'EN'}
-        </Text>
-      </View>
+      <TopRow />
       <Image
         source={require('../../assets/icon.png')}
         style={styles.logo}
@@ -32,21 +29,17 @@ export default function Onboarding() {
         <SectionLabel>{t.trustTitle}</SectionLabel>
         <Text style={styles.cardBody}>{t.trustBody}</Text>
       </Card>
-      {/* Demo only: real Plaid Link needs a dev build + backend link token. */}
+      {/* Demo only: real Plaid Link needs a dev build + backend link token.
+          No bank is connected and no credentials are asked for here. */}
       <PillButton label={t.connectBank} onPress={enter} />
-      <PillButton label={t.continueApple} variant="slate" onPress={enter} />
+      <PillButton label={t.exploreDemo} variant="slate" onPress={enter} />
       <Text style={styles.caption}>{t.freeScan}</Text>
+      <Text style={styles.caption}>{t.applePlanned}</Text>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  topRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  lang: { color: colors.orchid, fontFamily: mono, fontWeight: '700', padding: 8 },
   logo: { width: 96, height: 96, borderRadius: 24, marginTop: spacing.md },
   wordmark: {
     color: colors.white,

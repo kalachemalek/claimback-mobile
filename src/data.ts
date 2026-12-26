@@ -1,82 +1,167 @@
+import type { Lang } from './i18n';
+
 export type Decision = 'keep' | 'cancel' | 'review';
+export type Localized = Record<Lang, string>;
 
 export interface Subscription {
   id: string;
   name: string;
   /** Monthly amount in CAD. */
   monthlyCad: number;
-  /** ISO date of next renewal. */
+  /** True when the CAD figure is a converted estimate (shown with ≈). */
+  approx?: boolean;
+  /** ISO date (YYYY-MM-DD) of a known renewal; rolled forward monthly. */
   nextRenewal: string;
-  note?: string;
+  note?: Localized;
   defaultDecision: Decision;
-  priceHistory?: { label: string; amountCad: number }[];
-  cancelSteps: string[];
+  priceHistory: { label: Localized; amountCad: number }[];
+  cancelSteps: Record<Lang, string[]>;
 }
+
+export interface DemoAlert {
+  id: string;
+  subId?: string;
+  title: Localized;
+  body: Localized;
+}
+
+const playSteps = (name: string): Record<Lang, string[]> => ({
+  en: [
+    'Open Google Play on your Android phone',
+    'Tap your profile → Payments & subscriptions → Subscriptions',
+    `Tap ${name} → Cancel subscription`,
+    'Confirm in Google Play — Claimback never cancels for you',
+    'Keep the confirmation email; we verify the charge stopped on the next sync (planned)',
+  ],
+  fr: [
+    'Ouvre Google Play sur ton téléphone Android',
+    'Touche ton profil → Paiements et abonnements → Abonnements',
+    `Touche ${name} → Annuler l’abonnement`,
+    'Confirme dans Google Play — Claimback n’annule jamais à ta place',
+    'Garde le courriel de confirmation; on vérifiera l’arrêt du frais à la prochaine synchro (prévu)',
+  ],
+});
+
+const appleSteps = (name: string): Record<Lang, string[]> => ({
+  en: [
+    'Open iPhone Settings → tap your name',
+    'Tap Subscriptions',
+    `Tap ${name} → Cancel Subscription`,
+    'Confirm with Apple — Claimback never cancels for you',
+    'Keep the confirmation; we verify the charge stopped on the next sync (planned)',
+  ],
+  fr: [
+    'Ouvre Réglages sur iPhone → touche ton nom',
+    'Touche Abonnements',
+    `Touche ${name} → Annuler l’abonnement`,
+    'Confirme avec Apple — Claimback n’annule jamais à ta place',
+    'Garde la confirmation; on vérifiera l’arrêt du frais à la prochaine synchro (prévu)',
+  ],
+});
+
+export const genericCancelSteps = (name: string): Record<Lang, string[]> => ({
+  en: [
+    `Sign in to your ${name} account (app or website)`,
+    'Open Settings → Subscription / Billing',
+    'Choose Cancel and confirm in the merchant account',
+    'Claimback never cancels for you — you stay in control',
+    'Keep the confirmation email as proof',
+  ],
+  fr: [
+    `Connecte-toi à ton compte ${name} (app ou site web)`,
+    'Ouvre Réglages → Abonnement / Facturation',
+    'Choisis Annuler et confirme dans le compte du marchand',
+    'Claimback n’annule jamais à ta place — tu gardes le contrôle',
+    'Garde le courriel de confirmation comme preuve',
+  ],
+});
+
+const months = {
+  sep: { en: 'Sep', fr: 'sept.' },
+  oct: { en: 'Oct', fr: 'oct.' },
+  nov: { en: 'Nov', fr: 'nov.' },
+  dec: { en: 'Dec', fr: 'déc.' },
+  jan: { en: 'Jan', fr: 'janv.' },
+};
 
 /**
  * Demo/sandbox data only — mirrors the Figma screens.
- * Real data arrives via Plaid after production approval + backend API.
- * All figures CAD; converted amounts are labelled ≈ in the UI.
+ * No real bank is connected in this prototype. Real data arrives via
+ * Plaid after production approval + backend API. All figures CAD;
+ * converted amounts are labelled ≈ in the UI.
  */
-export const subscriptions: Subscription[] = [
+export const seedSubscriptions: Subscription[] = [
   {
     id: 'kling',
     name: 'Kling AI',
     monthlyCad: 46,
+    approx: true,
     nextRenewal: '2027-01-21',
-    note: 'Price increase +24% detected',
+    note: {
+      en: 'Price increase +24% detected',
+      fr: 'Hausse de prix de +24 % détectée',
+    },
     defaultDecision: 'cancel',
     priceHistory: [
-      { label: 'Dec', amountCad: 37 },
-      { label: 'Jan', amountCad: 46 },
+      { label: months.oct, amountCad: 37 },
+      { label: months.nov, amountCad: 37 },
+      { label: months.dec, amountCad: 37 },
+      { label: months.jan, amountCad: 46 },
     ],
-    cancelSteps: [
-      'Open Google Play',
-      'Payments & subscriptions',
-      'Kling AI → Cancel',
-      'Confirm — we verify the charge stopped next sync',
-    ],
+    cancelSteps: playSteps('Kling AI'),
   },
   {
     id: 'chatgpt',
     name: 'ChatGPT',
     monthlyCad: 34,
+    approx: true,
     nextRenewal: '2027-01-21',
-    note: 'Demo amount — confirm from receipt',
+    note: {
+      en: 'Demo amount — confirm from receipt',
+      fr: 'Montant démo — à confirmer avec le reçu',
+    },
     defaultDecision: 'keep',
-    cancelSteps: [
-      'Open Google Play',
-      'Payments & subscriptions',
-      'ChatGPT → Cancel',
-      'Confirm — we verify the charge stopped next sync',
+    priceHistory: [
+      { label: months.oct, amountCad: 34 },
+      { label: months.nov, amountCad: 34 },
+      { label: months.dec, amountCad: 34 },
+      { label: months.jan, amountCad: 34 },
     ],
+    cancelSteps: playSteps('ChatGPT'),
   },
   {
     id: 'icloud',
     name: 'iCloud+ 50 GB',
     monthlyCad: 1.29,
     nextRenewal: '2027-01-15',
-    note: 'Storage overlap',
+    note: { en: 'Storage overlap', fr: 'Stockage en double' },
     defaultDecision: 'review',
-    cancelSteps: [
-      'Open iPhone Settings → your name',
-      'Subscriptions → iCloud+',
-      'Cancel subscription',
-      'Confirm — we verify the charge stopped next sync',
+    priceHistory: [
+      { label: months.oct, amountCad: 1.29 },
+      { label: months.nov, amountCad: 1.29 },
+      { label: months.dec, amountCad: 1.29 },
+      { label: months.jan, amountCad: 1.29 },
     ],
+    cancelSteps: appleSteps('iCloud+'),
   },
   {
     id: 'google-one',
     name: 'Google One',
     monthlyCad: 13,
+    approx: true,
     nextRenewal: '2027-01-22',
+    note: {
+      en: 'Intro price ends — regular price after',
+      fr: 'Prix d’intro terminé — prix régulier ensuite',
+    },
     defaultDecision: 'keep',
-    cancelSteps: [
-      'Open Google Play',
-      'Payments & subscriptions',
-      'Google One → Cancel',
-      'Confirm — we verify the charge stopped next sync',
+    priceHistory: [
+      { label: months.oct, amountCad: 5 },
+      { label: months.nov, amountCad: 5 },
+      { label: months.dec, amountCad: 5 },
+      { label: months.jan, amountCad: 13 },
     ],
+    cancelSteps: playSteps('Google One'),
   },
   {
     id: 'instagram-plus',
@@ -84,45 +169,102 @@ export const subscriptions: Subscription[] = [
     monthlyCad: 4.49,
     nextRenewal: '2027-01-10',
     defaultDecision: 'review',
-    cancelSteps: [
-      'Open iPhone Settings → your name',
-      'Subscriptions → Instagram',
-      'Cancel subscription',
-      'Confirm — we verify the charge stopped next sync',
+    priceHistory: [
+      { label: months.sep, amountCad: 4.49 },
+      { label: months.oct, amountCad: 4.49 },
+      { label: months.nov, amountCad: 4.49 },
+      { label: months.dec, amountCad: 4.49 },
     ],
+    cancelSteps: appleSteps('Instagram'),
   },
   {
     id: 'google-storage',
     name: 'Google storage 100 GB',
     monthlyCad: 2.79,
     nextRenewal: '2027-01-18',
-    note: 'Storage overlap',
+    note: { en: 'Storage overlap', fr: 'Stockage en double' },
     defaultDecision: 'review',
-    cancelSteps: [
-      'Open iPhone Settings → your name',
-      'Subscriptions → Google',
-      'Cancel subscription',
-      'Confirm — we verify the charge stopped next sync',
+    priceHistory: [
+      { label: months.oct, amountCad: 2.79 },
+      { label: months.nov, amountCad: 2.79 },
+      { label: months.dec, amountCad: 2.79 },
+      { label: months.jan, amountCad: 2.79 },
     ],
+    cancelSteps: appleSteps('Google'),
   },
 ];
 
-export function daysUntil(iso: string, from = new Date()): number {
-  const target = new Date(`${iso}T12:00:00`);
+/** Demo alerts / action items shown on the dashboard. */
+export const seedAlerts: DemoAlert[] = [
+  {
+    id: 'alert-kling-price',
+    subId: 'kling',
+    title: {
+      en: 'Kling AI price jumps +24%',
+      fr: 'Kling AI augmente de +24 %',
+    },
+    body: {
+      en: '≈ $37 → ≈ $46 CAD/month at the next renewal. Cancel before it renews if you no longer use it.',
+      fr: '≈ 37 $ → ≈ 46 $ CAD/mois au prochain renouvellement. Annule avant le renouvellement si tu ne l’utilises plus.',
+    },
+  },
+  {
+    id: 'alert-storage-overlap',
+    subId: 'icloud',
+    title: {
+      en: 'You may be paying for storage twice',
+      fr: 'Tu paies peut-être le stockage en double',
+    },
+    body: {
+      en: 'iCloud+ 50 GB ($1.29 CAD) and Google storage 100 GB ($2.79 CAD) overlap. Keeping one saves about $15–$33 CAD/year.',
+      fr: 'iCloud+ 50 Go (1,29 $ CAD) et Google 100 Go (2,79 $ CAD) se chevauchent. En garder un seul économise environ 15 à 33 $ CAD/année.',
+    },
+  },
+  {
+    id: 'alert-google-one-intro',
+    subId: 'google-one',
+    title: {
+      en: 'Google One intro price ending',
+      fr: 'Fin du prix d’intro Google One',
+    },
+    body: {
+      en: 'Demo data shows ≈ $5 → ≈ $13 CAD/month. Decide before the first full-price charge.',
+      fr: 'Les données démo montrent ≈ 5 $ → ≈ 13 $ CAD/mois. Décide avant le premier frais plein prix.',
+    },
+  },
+];
+
+/**
+ * Next renewal on/after today. Demo dates are monthly, so a known
+ * renewal date is rolled forward month by month — the radar always
+ * shows real countdowns instead of going empty after January.
+ */
+export function nextRenewalDate(sub: Subscription, from = new Date()): Date {
+  const [y, m, d] = sub.nextRenewal.split('-').map(Number);
   const start = new Date(from.getFullYear(), from.getMonth(), from.getDate());
-  return Math.round((target.getTime() - start.getTime()) / 86_400_000);
+  let candidate = new Date(y, m - 1, d);
+  while (candidate < start) {
+    candidate = new Date(candidate.getFullYear(), candidate.getMonth() + 1, d);
+  }
+  return candidate;
 }
 
-export function formatCad(amount: number): string {
-  return `$${amount.toLocaleString('en-CA', {
+export function daysUntilRenewal(sub: Subscription, from = new Date()): number {
+  const start = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  return Math.round((nextRenewalDate(sub, from).getTime() - start.getTime()) / 86_400_000);
+}
+
+export function formatCad(amount: number, lang: Lang = 'en'): string {
+  const formatted = amount.toLocaleString(lang === 'fr' ? 'fr-CA' : 'en-CA', {
     minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
-  })} CAD`;
+  });
+  return lang === 'fr' ? `${formatted} $ CAD` : `$${formatted} CAD`;
 }
 
-export function formatDate(iso: string, lang: 'en' | 'fr'): string {
-  return new Date(`${iso}T12:00:00`).toLocaleDateString(
-    lang === 'fr' ? 'fr-CA' : 'en-CA',
-    { month: 'short', day: 'numeric' },
-  );
+export function formatDate(date: Date, lang: Lang): string {
+  return date.toLocaleDateString(lang === 'fr' ? 'fr-CA' : 'en-CA', {
+    month: 'short',
+    day: 'numeric',
+  });
 }

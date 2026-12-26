@@ -1,29 +1,41 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   Card,
   CountdownChip,
-  DemoBadge,
   Screen,
   SectionLabel,
+  SwitchRow,
+  TopRow,
 } from '../../components';
-import { daysUntil, formatCad, formatDate, subscriptions } from '../../data';
+import {
+  daysUntilRenewal,
+  formatCad,
+  formatDate,
+  nextRenewalDate,
+} from '../../data';
 import { useApp } from '../../state';
 import { colors, mono, spacing } from '../../theme';
 
 export default function Radar() {
-  const { t, lang, remind, toggleRemind } = useApp();
-  const upcoming = [...subscriptions]
-    .map((sub) => ({ sub, days: daysUntil(sub.nextRenewal) }))
-    .filter(({ days }) => days >= 0 && days <= 30)
+  const { t, lang, subs, cancelled, remind, toggleRemind, remindersEnabled } =
+    useApp();
+  const upcoming = subs
+    .filter((s) => !cancelled[s.id])
+    .map((sub) => ({ sub, days: daysUntilRenewal(sub) }))
     .sort((a, b) => a.days - b.days);
   const next = upcoming[0];
 
   return (
     <Screen>
-      <DemoBadge />
+      <TopRow />
       <SectionLabel>{t.radar}</SectionLabel>
       <Text style={styles.title}>{t.next30}</Text>
+      {!remindersEnabled ? (
+        <Card>
+          <Text style={styles.muted}>{t.remindersOff}</Text>
+        </Card>
+      ) : null}
       {upcoming.map(({ sub, days }) => (
         <Card key={sub.id}>
           <Pressable
@@ -33,30 +45,33 @@ export default function Radar() {
           >
             <View style={styles.flex}>
               <Text style={styles.muted}>
-                {formatDate(sub.nextRenewal, lang)}
+                {formatDate(nextRenewalDate(sub), lang)} · {t.inDays(days)}
               </Text>
               <Text style={styles.name}>{sub.name}</Text>
-              <Text style={styles.muted}>≈ {formatCad(sub.monthlyCad)}</Text>
+              <Text style={styles.muted}>
+                {sub.approx ? '≈ ' : ''}
+                {formatCad(sub.monthlyCad, lang)}
+                {t.perMonthShort}
+              </Text>
             </View>
             <CountdownChip days={days} />
           </Pressable>
-          <View style={styles.row}>
-            <Text style={styles.remindLabel}>{t.remind}</Text>
-            <Switch
-              value={!!remind[sub.id]}
-              onValueChange={() => toggleRemind(sub.id)}
-              trackColor={{ true: colors.orchid, false: colors.slate }}
-              thumbColor={colors.white}
-            />
-          </View>
+          <SwitchRow
+            label={t.remind}
+            value={!!remind[sub.id]}
+            onValueChange={() => toggleRemind(sub.id)}
+            disabled={!remindersEnabled}
+          />
         </Card>
       ))}
       {next ? (
         <Card>
           <SectionLabel>{t.pushAlert}</SectionLabel>
           <Text style={styles.pushText}>
-            “{next.sub.name} renews in 3 days — keep or cancel?” [Keep]
-            [Cancel]
+            {t.pushPreview(
+              next.sub.name,
+              `${next.sub.approx ? '≈ ' : ''}${formatCad(next.sub.monthlyCad, lang)}`,
+            )}
           </Text>
         </Card>
       ) : null}
@@ -79,7 +94,6 @@ const styles = StyleSheet.create({
   },
   flex: { flex: 1, gap: 2 },
   name: { color: colors.white, fontSize: 17, fontWeight: '600' },
-  muted: { color: colors.muted, fontSize: 14 },
-  remindLabel: { color: colors.white, fontSize: 14, flex: 1 },
+  muted: { color: colors.muted, fontSize: 14, lineHeight: 20 },
   pushText: { color: colors.white, fontSize: 15, lineHeight: 22 },
 });

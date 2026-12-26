@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import { Text, type ColorValue } from 'react-native';
+import { daysUntilRenewal } from '../../data';
 import { useApp } from '../../state';
 import { colors, mono } from '../../theme';
 
@@ -8,7 +9,11 @@ function TabIcon({ glyph, color }: { glyph: string; color: ColorValue }) {
 }
 
 export default function TabsLayout() {
-  const { t } = useApp();
+  const { t, subs, alerts, resolvedAlerts, cancelled } = useApp();
+  const openAlerts = alerts.filter((a) => !resolvedAlerts[a.id]).length;
+  const renewingSoon = subs.filter(
+    (s) => !cancelled[s.id] && daysUntilRenewal(s) <= 7,
+  ).length;
   return (
     <Tabs
       screenOptions={{
@@ -26,6 +31,8 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: t.home,
+          tabBarBadge: openAlerts > 0 ? openAlerts : undefined,
+          tabBarBadgeStyle: { backgroundColor: colors.ember },
           tabBarIcon: ({ color }) => <TabIcon glyph="⌂" color={color} />,
         }}
       />
@@ -33,7 +40,7 @@ export default function TabsLayout() {
         name="radar"
         options={{
           title: t.radarTab,
-          tabBarBadge: 3,
+          tabBarBadge: renewingSoon > 0 ? renewingSoon : undefined,
           tabBarBadgeStyle: { backgroundColor: colors.ember },
           tabBarIcon: ({ color }) => <TabIcon glyph="◎" color={color} />,
         }}

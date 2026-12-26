@@ -1,6 +1,14 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { Card, DemoBadge, Screen, SectionLabel } from '../../components';
+import { useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Card,
+  LangToggle,
+  PillButton,
+  Screen,
+  SectionLabel,
+  SwitchRow,
+  TopRow,
+} from '../../components';
 import { useApp } from '../../state';
 import { colors, mono, spacing } from '../../theme';
 
@@ -9,54 +17,96 @@ interface WindowDef {
   title: string;
   summary: string;
   body: string;
+  extra?: ReactNode;
 }
 
 export default function Settings() {
-  const { t, lang, setLang, calmer, setCalmer } = useApp();
-  const [open, setOpen] = useState<string>('profile');
+  const {
+    t,
+    lang,
+    calmer,
+    setCalmer,
+    remindersEnabled,
+    setRemindersEnabled,
+    resetDemo,
+  } = useApp();
+  const [open, setOpen] = useState<string>('appearance');
+  const [resetDone, setResetDone] = useState(false);
 
   const windows: WindowDef[] = [
     {
       id: 'profile',
-      title: '01 Profile',
-      summary: 'Abd · getclaimback@muse.ai',
-      body: 'Display name, avatar and email. (Demo — no account yet.)',
+      title: t.setProfile,
+      summary: t.setProfileSummary,
+      body: t.setProfileBody,
     },
     {
       id: 'notifications',
-      title: '02 Notifications',
-      summary: 'Radar push · 3 days before',
-      body: 'Renewal reminders 1 / 3 / 7 / 14 days before. Push needs a dev build + APNs/FCM.',
+      title: t.setNotifications,
+      summary: t.setNotificationsSummary(remindersEnabled),
+      body: t.setNotificationsBody,
+      extra: (
+        <SwitchRow
+          label={t.setRemindersToggle}
+          value={remindersEnabled}
+          onValueChange={setRemindersEnabled}
+        />
+      ),
     },
     {
       id: 'appearance',
-      title: '03 Appearance',
-      summary: calmer ? 'Calmer' : 'Full Bloom',
-      body: 'Cyber Bloom intensity and language.',
+      title: t.setAppearance,
+      summary: t.setAppearanceSummary(calmer, lang),
+      body: t.setAppearanceBody,
+      extra: (
+        <>
+          <SwitchRow
+            label={t.setCalmer}
+            value={calmer}
+            onValueChange={setCalmer}
+          />
+          <View style={styles.langRow}>
+            <Text style={styles.body}>{t.setLanguage}</Text>
+            <LangToggle />
+          </View>
+        </>
+      ),
     },
     {
       id: 'security',
-      title: '04 Security',
-      summary: 'Biometrics · sessions',
-      body: 'Face ID / fingerprint unlock and session management. (Later.)',
+      title: t.setSecurity,
+      summary: t.setSecuritySummary,
+      body: t.setSecurityBody,
     },
     {
       id: 'bank',
-      title: '05 Bank',
-      summary: 'Demo bank · sandbox',
-      body: 'Read-only Plaid connection. Real bank connect arrives with Plaid production + backend.',
+      title: t.setBank,
+      summary: t.setBankSummary,
+      body: t.setBankBody,
     },
     {
       id: 'data',
-      title: '06 Data & Privacy',
-      summary: 'Export · delete account',
-      body: 'JSON export, disconnect bank, delete account (store requirement). PIPEDA + Quebec Law 25.',
+      title: t.setData,
+      summary: t.setDataSummary,
+      body: t.setDataBody,
+      extra: (
+        <>
+          <PillButton
+            label={resetDone ? t.setResetDone : t.setReset}
+            variant="ghost"
+            onPress={() => {
+              resetDemo();
+              setResetDone(true);
+            }}
+          />
+        </>
+      ),
     },
   ];
 
   return (
     <Screen>
-      <DemoBadge />
+      <TopRow />
       <SectionLabel>{t.settings}</SectionLabel>
       {windows.map((win) => {
         const isOpen = open === win.id;
@@ -77,28 +127,7 @@ export default function Settings() {
             {isOpen ? (
               <>
                 <Text style={styles.body}>{win.body}</Text>
-                {win.id === 'appearance' ? (
-                  <>
-                    <View style={styles.row}>
-                      <Text style={styles.body}>Calmer theme</Text>
-                      <Switch
-                        value={calmer}
-                        onValueChange={setCalmer}
-                        trackColor={{ true: colors.orchid, false: colors.slate }}
-                        thumbColor={colors.white}
-                      />
-                    </View>
-                    <View style={styles.row}>
-                      <Text style={styles.body}>Français</Text>
-                      <Switch
-                        value={lang === 'fr'}
-                        onValueChange={(value) => setLang(value ? 'fr' : 'en')}
-                        trackColor={{ true: colors.orchid, false: colors.slate }}
-                        thumbColor={colors.white}
-                      />
-                    </View>
-                  </>
-                ) : null}
+                {win.extra}
               </>
             ) : null}
           </Card>
@@ -121,10 +150,11 @@ const styles = StyleSheet.create({
   muted: { color: colors.muted, fontSize: 13 },
   chevron: { color: colors.orchid, fontFamily: mono, fontSize: 22 },
   body: { color: colors.white, fontSize: 15, lineHeight: 22 },
-  row: {
+  langRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: spacing.sm,
     minHeight: 44,
   },
 });
