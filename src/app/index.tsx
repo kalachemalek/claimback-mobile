@@ -33,6 +33,11 @@ export default function Onboarding() {
           No bank is connected and no credentials are asked for here. */}
       <PillButton label={t.connectBank} onPress={enter} />
       <PillButton label={t.exploreDemo} variant="plum" onPress={enter} />
+      <PillButton
+        label={t.authEntry}
+        variant="ghost"
+        onPress={() => router.push('/auth')}
+      />
       <Text style={styles.caption}>{t.freeScan}</Text>
       <Text style={styles.caption}>{t.applePlanned}</Text>
     </Screen>

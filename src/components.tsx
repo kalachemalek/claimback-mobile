@@ -119,15 +119,19 @@ export function PillButton({
   label,
   onPress,
   variant = 'ember',
+  disabled = false,
 }: {
   label: string;
   onPress?: () => void;
   variant?: 'ember' | 'plum' | 'ghost';
+  disabled?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.pill,
@@ -135,6 +139,7 @@ export function PillButton({
         variant === 'plum' && styles.pillPlum,
         variant === 'ghost' && styles.pillGhost,
         pressed && styles.pressed,
+        disabled && styles.disabled,
       ]}
     >
       <Text
@@ -371,6 +376,7 @@ const styles = StyleSheet.create({
   pillText: { color: colors.white, fontSize: 16, fontWeight: '600' },
   pillTextGhost: { color: colors.plum },
   pressed: { opacity: 0.92, transform: [{ scale: 0.97 }] },
+  disabled: { opacity: 0.45 },
   chip: {
     borderRadius: radius.chip,
     paddingHorizontal: 12,

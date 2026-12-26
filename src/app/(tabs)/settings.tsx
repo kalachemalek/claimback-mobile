@@ -85,6 +85,12 @@ export default function Settings() {
       body: t.setBankBody,
     },
     {
+      id: 'api',
+      title: t.setApi,
+      summary: t.setApiSummary,
+      body: t.setApiBody,
+    },
+    {
       id: 'data',
       title: t.setData,
       summary: t.setDataSummary,

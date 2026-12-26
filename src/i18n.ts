@@ -13,6 +13,30 @@ const en = {
   exploreDemo: 'Explore the demo',
   freeScan: 'Free scan · pay only if we recover money',
   applePlanned: 'Sign in with Apple: planned, not live yet',
+  authEntry: 'Sign in / Create account (coming soon)',
+  authTitle: '// ACCOUNT',
+  authLogin: 'Sign in',
+  authRegister: 'Create account',
+  authEmail: 'Email',
+  authPassword: 'Password (12+ characters)',
+  authConsent:
+    'I agree to receive Claimback early-access emails. I can withdraw anytime.',
+  authForgot: 'Forgot password?',
+  authResetBody:
+    'Enter your email and we will send a reset link if an account exists.',
+  authSendReset: 'Send reset link',
+  authVerify: 'Verify email',
+  authToken: 'Verification token from your email',
+  authBackToLogin: 'Back to sign in',
+  authNotLive:
+    'Accounts are not live yet — the backend is built but not hosted. Nothing you type here is sent or stored. Explore the demo meanwhile.',
+  authErrEmail: 'Enter a valid email address.',
+  authErrPassword: 'Password must be at least 12 characters.',
+  authErrConsent: 'Please accept the consent to create an account.',
+  authErrToken: 'Enter the token from your email.',
+  authGenericError: 'Something went wrong. Please try again.',
+  authResetSent: 'If an account exists for that email, a reset link is on its way.',
+  authRegistered: 'Account created — check your email to verify it.',
   dashboard: '// DASHBOARD',
   leakingYear: 'Leaking / year (demo)',
   subsAlerts: (subs: number, alerts: number) =>
@@ -103,7 +127,11 @@ const en = {
   setBankSummary: 'No bank connected · demo data',
   setBankBody:
     'Plaid sandbox was verified separately; this prototype does not connect any bank and holds no Plaid keys. Real read-only connect waits for Plaid production approval + backend.',
-  setData: '06 Data & privacy',
+  setApi: '06 Backend API',
+  setApiSummary: 'Not connected · demo data only',
+  setApiBody:
+    'The Claimback backend (accounts, email verification, password reset, consent) is built but not deployed yet. This app stays in demo mode — no account is created and nothing is sent anywhere — until the backend is hosted and connected.',
+  setData: '07 Data & privacy',
   setDataSummary: 'Demo data · reset anytime',
   setDataBody:
     'JSON export, disconnect bank and delete account ship with real accounts (PIPEDA + Quebec Law 25). Here you can reset the demo to its starting state.',
@@ -269,6 +297,30 @@ const fr: typeof en = {
   exploreDemo: 'Explorer la démo',
   freeScan: 'Analyse gratuite · paie seulement si on récupère',
   applePlanned: 'Connexion avec Apple : prévue, pas encore active',
+  authEntry: 'Se connecter / Créer un compte (bientôt)',
+  authTitle: '// COMPTE',
+  authLogin: 'Se connecter',
+  authRegister: 'Créer un compte',
+  authEmail: 'Courriel',
+  authPassword: 'Mot de passe (12 caractères et plus)',
+  authConsent:
+    'J’accepte de recevoir les courriels d’accès anticipé de Claimback. Je peux me retirer en tout temps.',
+  authForgot: 'Mot de passe oublié?',
+  authResetBody:
+    'Entre ton courriel et nous enverrons un lien de réinitialisation si un compte existe.',
+  authSendReset: 'Envoyer le lien',
+  authVerify: 'Vérifier le courriel',
+  authToken: 'Code de vérification reçu par courriel',
+  authBackToLogin: 'Retour à la connexion',
+  authNotLive:
+    'Les comptes ne sont pas encore actifs — le backend est construit mais pas hébergé. Rien de ce que tu écris ici n’est envoyé ni conservé. Explore la démo en attendant.',
+  authErrEmail: 'Entre une adresse courriel valide.',
+  authErrPassword: 'Le mot de passe doit compter au moins 12 caractères.',
+  authErrConsent: 'Accepte le consentement pour créer un compte.',
+  authErrToken: 'Entre le code reçu par courriel.',
+  authGenericError: 'Une erreur est survenue. Réessaie.',
+  authResetSent: 'Si un compte existe pour ce courriel, un lien est en route.',
+  authRegistered: 'Compte créé — vérifie ton courriel pour le confirmer.',
   dashboard: '// TABLEAU DE BORD',
   leakingYear: 'Fuite / année (démo)',
   subsAlerts: (subs: number, alerts: number) =>
@@ -358,7 +410,11 @@ const fr: typeof en = {
   setBankSummary: 'Aucune banque connectée · données démo',
   setBankBody:
     'Le sandbox Plaid a été vérifié séparément; ce prototype ne connecte aucune banque et ne contient aucune clé Plaid. La vraie connexion en lecture seule attend l’approbation Plaid production + le backend.',
-  setData: '06 Données et confidentialité',
+  setApi: '06 API backend',
+  setApiSummary: 'Non connectée · données démo seulement',
+  setApiBody:
+    'Le backend Claimback (comptes, vérification courriel, réinitialisation du mot de passe, consentement) est construit mais pas encore déployé. Cette application reste en mode démo — aucun compte n’est créé et rien n’est envoyé — jusqu’à ce que le backend soit hébergé et connecté.',
+  setData: '07 Données et confidentialité',
   setDataSummary: 'Données démo · réinitialiser en tout temps',
   setDataBody:
     'Export JSON, déconnexion bancaire et suppression de compte viendront avec les vrais comptes (LPRPDE + Loi 25 du Québec). Ici, tu peux réinitialiser la démo à son état de départ.',
