@@ -7,10 +7,15 @@ import {
 } from 'react';
 import {
   genericCancelSteps,
+  seedAccounts,
   seedAlerts,
+  seedHoldings,
   seedSubscriptions,
+  type AccountType,
+  type BankAccount,
   type Decision,
   type DemoAlert,
+  type Holding,
   type Subscription,
 } from './data';
 import { strings, type Lang, type Strings } from './i18n';
@@ -20,6 +25,19 @@ export interface NewSubscription {
   monthlyCad: number;
   /** ISO date YYYY-MM-DD */
   nextRenewal: string;
+}
+
+export interface NewBankAccount {
+  name: string;
+  type: AccountType;
+  balanceCad: number;
+}
+
+export interface NewHolding {
+  ticker: string;
+  shares: number;
+  avgCostCad: number;
+  demoPriceCad: number;
 }
 
 interface AppState {
@@ -43,6 +61,16 @@ interface AppState {
   resolveAlert: (id: string) => void;
   calmer: boolean;
   setCalmer: (value: boolean) => void;
+  /** Demo/manual bank accounts (seed + user-added, in-memory only). */
+  accounts: BankAccount[];
+  addAccount: (input: NewBankAccount) => string;
+  updateAccount: (id: string, input: NewBankAccount) => void;
+  removeAccount: (id: string) => void;
+  /** Demo/manual stock holdings (seed + user-added, in-memory only). */
+  holdings: Holding[];
+  addHolding: (input: NewHolding) => string;
+  updateHolding: (id: string, input: NewHolding) => void;
+  removeHolding: (id: string) => void;
   resetDemo: () => void;
 }
 
@@ -65,6 +93,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     Record<string, boolean>
   >({});
   const [calmer, setCalmer] = useState(false);
+  const [accounts, setAccounts] = useState<BankAccount[]>(seedAccounts);
+  const [holdings, setHoldings] = useState<Holding[]>(seedHoldings);
 
   const value = useMemo<AppState>(
     () => ({
@@ -113,6 +143,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setResolvedAlerts((prev) => ({ ...prev, [id]: true })),
       calmer,
       setCalmer,
+      accounts,
+      addAccount: (input) => {
+        const id = `acct-user-${Date.now().toString(36)}`;
+        setAccounts((prev) => [...prev, { id, ...input }]);
+        return id;
+      },
+      updateAccount: (id, input) =>
+        setAccounts((prev) =>
+          prev.map((a) => (a.id === id ? { ...a, ...input } : a)),
+        ),
+      removeAccount: (id) =>
+        setAccounts((prev) => prev.filter((a) => a.id !== id)),
+      holdings,
+      addHolding: (input) => {
+        const id = `hold-user-${Date.now().toString(36)}`;
+        setHoldings((prev) => [...prev, { id, ...input }]);
+        return id;
+      },
+      updateHolding: (id, input) =>
+        setHoldings((prev) =>
+          prev.map((h) => (h.id === id ? { ...h, ...input } : h)),
+        ),
+      removeHolding: (id) =>
+        setHoldings((prev) => prev.filter((h) => h.id !== id)),
       resetDemo: () => {
         setSubs(seedSubscriptions);
         setDecisions(seedDecisions());
@@ -120,6 +174,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setRemind(seedRemind());
         setResolvedAlerts({});
         setRemindersEnabled(true);
+        setAccounts(seedAccounts);
+        setHoldings(seedHoldings);
       },
     }),
     [
@@ -131,6 +187,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       remindersEnabled,
       resolvedAlerts,
       calmer,
+      accounts,
+      holdings,
     ],
   );
 

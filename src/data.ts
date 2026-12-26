@@ -268,3 +268,81 @@ export function formatDate(date: Date, lang: Lang): string {
     day: 'numeric',
   });
 }
+
+/** Parse a user-typed number accepting "16.99" or "16,99". NaN if invalid. */
+export function parseNumberInput(raw: string): number {
+  return Number(raw.replace(/\s/g, '').replace(',', '.'));
+}
+
+export function formatPercent(pct: number, lang: Lang = 'en'): string {
+  const sign = pct > 0 ? '+' : '';
+  const formatted = Math.abs(pct).toLocaleString(
+    lang === 'fr' ? 'fr-CA' : 'en-CA',
+    { minimumFractionDigits: 1, maximumFractionDigits: 1 },
+  );
+  return `${pct < 0 ? '−' : sign}${formatted}${lang === 'fr' ? ' %' : '%'}`;
+}
+
+// ---------------------------------------------------------------------------
+// Asset tracking (demo/manual only)
+// ---------------------------------------------------------------------------
+
+export type AccountType = 'chequing' | 'savings' | 'tfsa' | 'rrsp' | 'other';
+
+export interface BankAccount {
+  id: string;
+  name: string;
+  type: AccountType;
+  /** Balance in CAD, entered manually. */
+  balanceCad: number;
+}
+
+export interface Holding {
+  id: string;
+  ticker: string;
+  shares: number;
+  /** Average cost per share in CAD. */
+  avgCostCad: number;
+  /** Demo price per share in CAD — invented, never a live quote. */
+  demoPriceCad: number;
+}
+
+/**
+ * Demo seed only — invented balances/prices, clearly labelled DEMO in
+ * the UI. No real bank is connected, prices are not live, and this is
+ * not the Trading agent's paper account. Real balances would arrive
+ * via Plaid (production approval + backend) and a market-data feed.
+ */
+export const seedAccounts: BankAccount[] = [
+  {
+    id: 'acct-chequing',
+    name: 'Everyday chequing (demo)',
+    type: 'chequing',
+    balanceCad: 2450.75,
+  },
+  {
+    id: 'acct-savings',
+    name: 'High-interest savings (demo)',
+    type: 'savings',
+    balanceCad: 8200,
+  },
+  {
+    id: 'acct-tfsa-cash',
+    name: 'TFSA cash (demo)',
+    type: 'tfsa',
+    balanceCad: 1500,
+  },
+];
+
+export const seedHoldings: Holding[] = [
+  { id: 'hold-xeqt', ticker: 'XEQT', shares: 120, avgCostCad: 32.1, demoPriceCad: 35.42 },
+  { id: 'hold-vfv', ticker: 'VFV', shares: 45, avgCostCad: 128.5, demoPriceCad: 142.2 },
+  { id: 'hold-shop', ticker: 'SHOP', shares: 18, avgCostCad: 165, demoPriceCad: 148.3 },
+];
+
+export const holdingValue = (h: Holding): number => h.shares * h.demoPriceCad;
+export const holdingCost = (h: Holding): number => h.shares * h.avgCostCad;
+export const holdingGain = (h: Holding): number =>
+  holdingValue(h) - holdingCost(h);
+export const holdingGainPct = (h: Holding): number =>
+  holdingCost(h) === 0 ? 0 : (holdingGain(h) / holdingCost(h)) * 100;

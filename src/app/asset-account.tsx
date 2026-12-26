@@ -1,0 +1,193 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  Card,
+  PillButton,
+  Screen,
+  SectionLabel,
+  TopRow,
+} from '../components';
+import { parseNumberInput, type AccountType } from '../data';
+import { useApp } from '../state';
+import { colors, mono, radius, spacing } from '../theme';
+
+const accountTypes: AccountType[] = [
+  'chequing',
+  'savings',
+  'tfsa',
+  'rrsp',
+  'other',
+];
+
+export default function AssetAccountForm() {
+  const { t, accounts, addAccount, updateAccount, removeAccount } = useApp();
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const existing = id ? accounts.find((a) => a.id === id) : undefined;
+
+  const [name, setName] = useState(existing?.name ?? '');
+  const [type, setType] = useState<AccountType>(existing?.type ?? 'chequing');
+  const [balance, setBalance] = useState(
+    existing ? String(existing.balanceCad) : '',
+  );
+  const [error, setError] = useState('');
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
+
+  const save = () => {
+    const trimmed = name.trim();
+    if (!trimmed) {
+      setError(t.errName);
+      return;
+    }
+    const parsed = parseNumberInput(balance);
+    if (!Number.isFinite(parsed) || parsed < 0 || parsed > 100_000_000) {
+      setError(t.errBalance);
+      return;
+    }
+    const input = {
+      name: trimmed,
+      type,
+      balanceCad: Math.round(parsed * 100) / 100,
+    };
+    if (existing) {
+      updateAccount(existing.id, input);
+    } else {
+      addAccount(input);
+    }
+    router.back();
+  };
+
+  return (
+    <Screen>
+      <Pressable accessibilityRole="button" onPress={() => router.back()}>
+        <Text style={styles.back}>{t.back}</Text>
+      </Pressable>
+      <TopRow />
+      <SectionLabel>
+        {existing ? t.editAccountTitle : t.addAccountTitle}
+      </SectionLabel>
+      <Text style={styles.intro}>{t.assetFormIntro}</Text>
+      {id && !existing ? (
+        <Text style={styles.error}>{t.notFoundAsset}</Text>
+      ) : (
+        <>
+          <Card>
+            <Text style={styles.label}>{t.fieldAccountName}</Text>
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              placeholder={t.fieldAccountNamePlaceholder}
+              placeholderTextColor={colors.muted}
+              style={styles.input}
+              autoCapitalize="words"
+              returnKeyType="next"
+            />
+            <Text style={styles.label}>{t.fieldAccountType}</Text>
+            <View style={styles.typeRow}>
+              {accountTypes.map((option) => {
+                const active = option === type;
+                return (
+                  <Pressable
+                    key={option}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => setType(option)}
+                    style={[styles.typeBtn, active && styles.typeBtnActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.typeText,
+                        active && styles.typeTextActive,
+                      ]}
+                    >
+                      {t.accountType[option]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={styles.label}>{t.fieldBalance}</Text>
+            <TextInput
+              value={balance}
+              onChangeText={setBalance}
+              placeholder={t.fieldBalancePlaceholder}
+              placeholderTextColor={colors.muted}
+              style={styles.input}
+              keyboardType="decimal-pad"
+              returnKeyType="done"
+              onSubmitEditing={save}
+            />
+            {error ? <Text style={styles.error}>{error}</Text> : null}
+          </Card>
+          <PillButton label={t.saveAccount} onPress={save} />
+          {existing ? (
+            confirmingRemove ? (
+              <Card style={styles.removeCard}>
+                <Text style={styles.confirmText}>{t.confirmRemove}</Text>
+                <View style={styles.confirmRow}>
+                  <View style={styles.confirmBtn}>
+                    <PillButton
+                      label={t.confirmYes}
+                      onPress={() => {
+                        removeAccount(existing.id);
+                        router.back();
+                      }}
+                    />
+                  </View>
+                  <View style={styles.confirmBtn}>
+                    <PillButton
+                      label={t.confirmNo}
+                      variant="ghost"
+                      onPress={() => setConfirmingRemove(false)}
+                    />
+                  </View>
+                </View>
+              </Card>
+            ) : (
+              <PillButton
+                label={t.removeAccount}
+                variant="ghost"
+                onPress={() => setConfirmingRemove(true)}
+              />
+            )
+          ) : null}
+        </>
+      )}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  back: { color: colors.orchid, fontFamily: mono, fontSize: 16, paddingVertical: 8 },
+  intro: { color: colors.muted, fontSize: 14, lineHeight: 20 },
+  label: { color: colors.orchid, fontFamily: mono, fontSize: 13, letterSpacing: 1 },
+  input: {
+    backgroundColor: colors.bgDeep,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.card,
+    color: colors.white,
+    fontSize: 16,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 14,
+    minHeight: 52,
+  },
+  typeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  typeBtn: {
+    borderRadius: radius.chip,
+    borderColor: colors.border,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    minHeight: 36,
+    justifyContent: 'center',
+  },
+  typeBtnActive: { backgroundColor: colors.orchid, borderColor: colors.orchid },
+  typeText: { color: colors.muted, fontFamily: mono, fontSize: 12 },
+  typeTextActive: { color: colors.white, fontWeight: '700' },
+  error: { color: colors.ember, fontSize: 14, fontWeight: '600' },
+  removeCard: { borderColor: colors.ember },
+  confirmText: { color: colors.white, fontSize: 15, fontWeight: '600' },
+  confirmRow: { flexDirection: 'row', gap: spacing.sm },
+  confirmBtn: { flex: 1 },
+});

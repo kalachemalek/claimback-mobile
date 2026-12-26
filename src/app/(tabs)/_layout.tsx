@@ -53,6 +53,13 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="assets"
+        options={{
+          title: t.assetsTab,
+          tabBarIcon: ({ color }) => <TabIcon glyph="◆" color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{
           title: t.settingsTab,
