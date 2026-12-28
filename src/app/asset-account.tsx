@@ -8,7 +8,8 @@ import {
   SectionLabel,
   TopRow,
 } from '../components';
-import { parseNumberInput, type AccountType } from '../data';
+import { type AccountType } from '../data';
+import { parseCadInput } from '../money';
 import { useApp } from '../state';
 import { colors, mono, radius, spacing } from '../theme';
 
@@ -39,7 +40,7 @@ export default function AssetAccountForm() {
       setError(t.errName);
       return;
     }
-    const parsed = parseNumberInput(balance);
+    const parsed = parseCadInput(balance);
     if (!Number.isFinite(parsed) || parsed < 0 || parsed > 100_000_000) {
       setError(t.errBalance);
       return;

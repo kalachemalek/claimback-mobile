@@ -8,6 +8,7 @@ import {
   SectionLabel,
   TopRow,
 } from '../components';
+import { parseCadInput } from '../money';
 import { useApp } from '../state';
 import { colors, mono, radius, spacing } from '../theme';
 
@@ -31,7 +32,7 @@ export default function AddSubscription() {
       setError(t.errName);
       return;
     }
-    const parsed = Number(amount.replace(/\s/g, '').replace(',', '.'));
+    const parsed = parseCadInput(amount);
     if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 100000) {
       setError(t.errAmount);
       return;

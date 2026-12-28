@@ -13,6 +13,7 @@ import {
   type LiabilityKind,
   type LoanType,
 } from '../data';
+import { parseCadInput } from '../money';
 import { useApp } from '../state';
 import { colors, mono, radius, spacing } from '../theme';
 
@@ -62,7 +63,7 @@ export default function AssetLiabilityForm() {
       setError(t.errName);
       return;
     }
-    const parsedBalance = parseNumberInput(balance);
+    const parsedBalance = parseCadInput(balance);
     if (
       !Number.isFinite(parsedBalance) ||
       parsedBalance < 0 ||
@@ -76,7 +77,7 @@ export default function AssetLiabilityForm() {
       setError(t.errRate);
       return;
     }
-    const parsedPayment = parseNumberInput(payment);
+    const parsedPayment = parseCadInput(payment);
     if (
       !Number.isFinite(parsedPayment) ||
       parsedPayment < 0 ||
