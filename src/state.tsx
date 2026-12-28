@@ -15,6 +15,7 @@ import {
   seedSubscriptions,
   type AccountType,
   type BankAccount,
+  type CancelProgress,
   type Decision,
   type DemoAlert,
   type Holding,
@@ -77,12 +78,9 @@ interface AppState {
   addSubscription: (input: NewSubscription) => string;
   decisions: Record<string, Decision>;
   setDecision: (id: string, decision: Decision) => void;
-  /** UI states map to contract CancelState: 'planning' =
-   * planning_to_cancel (intent only, never a saving), 'confirmed' =
-   * confirmed_cancelled. verified_stopped arrives with bank sync.
-   * Only confirmed leaves active totals. */
-  cancelStates: Record<string, 'planning' | 'confirmed'>;
-  setCancelState: (id: string, state: 'planning' | 'confirmed' | null) => void;
+  /** Choosing keep or review also clears any cancellation progress. */
+  cancelStates: Record<string, CancelProgress>;
+  setCancelState: (id: string, state: CancelProgress | null) => void;
   remind: Record<string, boolean>;
   toggleRemind: (id: string) => void;
   remindersEnabled: boolean;
@@ -127,7 +125,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [subs, setSubs] = useState<Subscription[]>(seedSubscriptions);
   const [decisions, setDecisions] =
     useState<Record<string, Decision>>(seedDecisions);
-  const [cancelStates, setCancelStates] = useState<Record<string, 'planning' | 'confirmed'>>({});
+  const [cancelStates, setCancelStates] = useState<Record<string, CancelProgress>>({});
   const [remind, setRemind] = useState<Record<string, boolean>>(seedRemind);
   const [remindersEnabled, setRemindersEnabled] = useState(true);
   const [resolvedAlerts, setResolvedAlerts] = useState<
@@ -169,8 +167,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return id;
       },
       decisions,
-      setDecision: (id, decision) =>
-        setDecisions((prev) => ({ ...prev, [id]: decision })),
+      setDecision: (id, decision) => {
+        setDecisions((prev) => ({ ...prev, [id]: decision }));
+        if (decision !== 'cancel') {
+          setCancelStates((prev) => {
+            const next = { ...prev };
+            delete next[id];
+            return next;
+          });
+        }
+      },
       cancelStates,
       setCancelState: (id, state) =>
         setCancelStates((prev) => {

@@ -1,6 +1,19 @@
 import type { Lang } from './i18n';
 
 export type Decision = 'keep' | 'cancel' | 'review';
+
+/**
+ * Cancellation progress, separate from the keep/review/cancel decision:
+ * - planning: the user intends to cancel, nothing has happened yet
+ * - confirmed: the user says they cancelled with the merchant
+ * - verified: the next charge date passed with no charge
+ * - charged: the merchant charged again after the cancellation
+ */
+export type CancelProgress = 'planning' | 'confirmed' | 'verified' | 'charged';
+
+/** Planning is intent only, and charged again means money still leaves. */
+export const isStopped = (state?: CancelProgress): boolean =>
+  state === 'confirmed' || state === 'verified';
 export type Localized = Record<Lang, string>;
 
 export interface Subscription {
@@ -13,9 +26,9 @@ export interface Subscription {
   /** ISO date (YYYY-MM-DD) of a known renewal; rolled forward monthly. */
   nextRenewal: string;
   note?: Localized;
-  /** Demo signal: days since last related activity. Bank data alone
-   * cannot prove usage — the UI explains this and asks the user. */
-  unusedDays?: number;
+  /** Why this was flagged, from charge data only. Bank transactions
+   * never show usage, so this must not claim a subscription is unused. */
+  flagReason?: Localized;
   /** Promo price in CAD when monthlyCad is the regular price. Savings
    * projections always use the regular monthlyCad, never the promo. */
   promoMonthlyCad?: number;
@@ -104,10 +117,13 @@ export const seedSubscriptions: Subscription[] = [
     approx: true,
     nextRenewal: '2027-01-21',
     note: {
-      en: 'Price increase +24% detected · unused 94 days (demo signal)',
-      fr: 'Hausse de prix de +24 % détectée · inutilisé depuis 94 jours (signal démo)',
+      en: 'Price increase +24% detected',
+      fr: 'Hausse de prix de +24 % détectée',
     },
-    unusedDays: 94,
+    flagReason: {
+      en: 'The price goes from ≈ $37 to ≈ $46 CAD/month (+24%).',
+      fr: 'Le prix passe de ≈ 37 $ à ≈ 46 $ CAD/mois (+24 %).',
+    },
     defaultDecision: 'cancel',
     priceHistory: [
       { label: months.oct, amountCad: 37 },
@@ -160,7 +176,7 @@ export const seedSubscriptions: Subscription[] = [
     nextRenewal: '2027-01-22',
     note: {
       en: 'Promo $3.49 CAD ends — regular $13.99 CAD after',
-      fr: 'Promo 3,49 $ CAD terminée — prix régulier 13,99 $ CAD ensuite',
+      fr: 'La promo à 3,49 $ CAD se termine — prix régulier 13,99 $ CAD ensuite',
     },
     defaultDecision: 'keep',
     priceHistory: [

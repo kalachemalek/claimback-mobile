@@ -6,8 +6,7 @@ import { useApp } from '../state';
 import { colors, mono, radius, spacing } from '../theme';
 
 /**
- * Manual/CSV onboarding path — no bank connection needed (Irving
- * feedback). Demo only: parsed on-device, in memory, nothing sent.
+ * Manual/CSV onboarding path — no bank connection needed. Demo only: parsed on-device, in memory, nothing sent.
  * Format per line: name,monthly CAD,next renewal YYYY-MM-DD
  */
 export default function CsvImport() {

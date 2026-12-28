@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { BloomHero, Card, Screen, SectionLabel, TopRow } from '../../components';
-import { formatCad, type Decision } from '../../data';
+import { formatCad, isStopped, type Decision } from '../../data';
+import { RECOVERY_FEE_PERCENT } from '../../pricing';
 import { useApp } from '../../state';
 import { colors, mono, spacing } from '../../theme';
 
@@ -12,9 +13,9 @@ const decisionColor: Record<Decision, string> = {
 
 export default function Totals() {
   const { t, lang, subs, decisions, cancelStates } = useApp();
-  const active = subs.filter((s) => cancelStates[s.id] !== 'confirmed');
+  const active = subs.filter((s) => !isStopped(cancelStates[s.id]));
   const confirmedMonthly = subs
-    .filter((s) => cancelStates[s.id] === 'confirmed')
+    .filter((s) => isStopped(cancelStates[s.id]))
     .reduce((sum, s) => sum + s.monthlyCad, 0);
   const monthly = active.reduce((sum, s) => sum + s.monthlyCad, 0);
   const cancelMonthly = active
@@ -64,7 +65,7 @@ export default function Totals() {
       </Card>
       <Card>
         <SectionLabel>{t.feeExampleTitle}</SectionLabel>
-        <Text style={styles.muted}>{t.feeExample}</Text>
+        <Text style={styles.muted}>{t.feeExample(RECOVERY_FEE_PERCENT)}</Text>
       </Card>
       {[...active]
         .sort((a, b) => b.monthlyCad - a.monthlyCad)

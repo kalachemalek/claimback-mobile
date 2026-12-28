@@ -12,6 +12,7 @@ import {
   daysUntilRenewal,
   formatCad,
   formatDate,
+  isStopped,
   nextRenewalDate,
 } from '../../data';
 import { useApp } from '../../state';
@@ -21,7 +22,7 @@ export default function Radar() {
   const { t, lang, subs, cancelStates, remind, toggleRemind, remindersEnabled } =
     useApp();
   const upcoming = subs
-    .filter((s) => cancelStates[s.id] !== 'confirmed')
+    .filter((s) => !isStopped(cancelStates[s.id]))
     .map((sub) => ({ sub, days: daysUntilRenewal(sub) }))
     .sort((a, b) => a.days - b.days);
   const next = upcoming[0];

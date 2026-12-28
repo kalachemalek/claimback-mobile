@@ -175,7 +175,7 @@ export const api = {
     ),
 };
 
-// --- Irving features (contract, backend 2c0abbe) ---
+// --- Planned features (contract types only) ---
 // Logic ready for API wiring; no endpoints published yet, so these are
 // types only. UI must not claim these are live.
 /** active → planning_to_cancel → confirmed_cancelled → verified_stopped

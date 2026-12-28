@@ -35,6 +35,10 @@ export default function Onboarding() {
         <SectionLabel>{t.trustTitle}</SectionLabel>
         <Text style={styles.cardBody}>{t.trustBody}</Text>
       </Card>
+      <Card>
+        <SectionLabel>{t.youCancelTitle}</SectionLabel>
+        <Text style={styles.cardBody}>{t.youCancelBody}</Text>
+      </Card>
       {/* Demo only: real Plaid Link needs a dev build + backend link token.
           No bank is connected and no credentials are asked for here. */}
       <PillButton label={t.connectBank} onPress={enter} />

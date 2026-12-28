@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import { Text, type ColorValue } from 'react-native';
-import { daysUntilRenewal } from '../../data';
+import { daysUntilRenewal, isStopped } from '../../data';
 import { useApp } from '../../state';
 import { colors, mono } from '../../theme';
 
@@ -12,7 +12,7 @@ export default function TabsLayout() {
   const { t, subs, alerts, resolvedAlerts, cancelStates } = useApp();
   const openAlerts = alerts.filter((a) => !resolvedAlerts[a.id]).length;
   const renewingSoon = subs.filter(
-    (s) => cancelStates[s.id] !== 'confirmed' && daysUntilRenewal(s) <= 7,
+    (s) => !isStopped(cancelStates[s.id]) && daysUntilRenewal(s) <= 7,
   ).length;
   return (
     <Tabs
