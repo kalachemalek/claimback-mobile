@@ -29,7 +29,12 @@
           "imageWidth": 200
         }
       ],
-      "expo-observe"
+      [
+        "expo-observe",
+        {
+          "consent": "not-granted"
+        }
+      ]
     ],
     "scheme": "claimback",
     "slug": "claimback",
