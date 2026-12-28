@@ -174,3 +174,43 @@ export const api = {
       sessionToken,
     ),
 };
+
+// --- Irving features (contract, backend 2c0abbe) ---
+// Logic ready for API wiring; no endpoints published yet, so these are
+// types only. UI must not claim these are live.
+/** active → planning_to_cancel → confirmed_cancelled → verified_stopped
+ * (plus kept). Only confirmed/verified count as savings. */
+export type CancelState =
+  | 'active'
+  | 'planning_to_cancel'
+  | 'confirmed_cancelled'
+  | 'verified_stopped'
+  | 'kept';
+export interface CsvImportRowError {
+  row: number;
+  message: string;
+}
+export interface CsvImportResult {
+  imported: number;
+  duplicates: number;
+  errors: CsvImportRowError[];
+}
+/** CSV/manual import limits per contract. */
+export const CSV_IMPORT_MAX_ROWS = 5000;
+export const CSV_IMPORT_MAX_BYTES = 2 * 1024 * 1024;
+export interface UnusedDaysExplanation {
+  lastChargeDate: string;
+  daysSince: number;
+  cadenceDays: number;
+  missedCycles: number;
+  /** EN/FR text: Claimback sees charges, not app usage. */
+  explanation: { en: string; fr: string };
+}
+/** Weekly digest EN/FR; sending gated on verified domain + consent +
+ * Abd approval. Nothing sends from the client. */
+export interface WeeklyDigest {
+  subject: string;
+  body: string;
+  items: string[];
+  currency: 'CAD';
+}

@@ -17,13 +17,17 @@ export default function CsvImport() {
 
   function runImport() {
     let count = 0;
-    for (const line of text.split('\n')) {
+    const seen = new Set<string>();
+    for (const line of text.split('\n').slice(0, 5000)) {
       const parts = line.split(',').map((p) => p.trim());
       if (parts.length < 3) continue;
       const [name, amountRaw, date] = parts;
       const amount = Number(amountRaw.replace('$', ''));
       if (!name || !(amount > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
       if (Number.isNaN(Date.parse(date))) continue;
+      const key = `${name.toLowerCase()}|${amount}|${date}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       addSubscription({
         name,
         monthlyCad: Math.round(amount * 100) / 100,

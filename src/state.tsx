@@ -77,8 +77,10 @@ interface AppState {
   addSubscription: (input: NewSubscription) => string;
   decisions: Record<string, Decision>;
   setDecision: (id: string, decision: Decision) => void;
-  /** 'planning' = user intends to cancel; 'confirmed' = user cancelled
-   * with the merchant. Only confirmed leaves active totals. */
+  /** UI states map to contract CancelState: 'planning' =
+   * planning_to_cancel (intent only, never a saving), 'confirmed' =
+   * confirmed_cancelled. verified_stopped arrives with bank sync.
+   * Only confirmed leaves active totals. */
   cancelStates: Record<string, 'planning' | 'confirmed'>;
   setCancelState: (id: string, state: 'planning' | 'confirmed' | null) => void;
   remind: Record<string, boolean>;

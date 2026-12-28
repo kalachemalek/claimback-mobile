@@ -66,7 +66,7 @@ const en = {
   csvImport: 'Import a CSV — no bank needed',
   importTitle: '// CSV IMPORT (DEMO)',
   importIntro:
-    'No bank connection needed. Paste CSV lines as name,monthly CAD,next renewal (YYYY-MM-DD). Parsed on this phone only, in memory — nothing is sent anywhere.',
+    'No bank connection needed. Paste CSV lines as name,monthly CAD,next renewal (YYYY-MM-DD). Parsed on this phone only, in memory — nothing is sent anywhere. Limits: 5,000 rows / 2 MB; duplicates are skipped.',
   importPlaceholder: 'Spotify,16.99,2027-02-01\nNetflix,18.99,2027-02-05',
   importButton: 'Import these subscriptions',
   importDone: (n: number) => `Imported ${n} subscription(s) into the demo list.`,
@@ -135,7 +135,7 @@ const en = {
   setNotificationsSummary: (on: boolean): string =>
     on ? 'Radar reminders on · 3 days before' : 'Radar reminders off',
   setNotificationsBody:
-    'Renewal reminders before each charge. Real push needs a development build + APNs/FCM (planned) — the toggle below controls the demo radar switches.',
+    'Renewal reminders before each charge. A weekly digest (renewals, price changes, potential vs confirmed savings) is built but gated — it sends only with a verified sending domain, your consent, and approval. Real push needs a development build + APNs/FCM (planned) — the toggle below controls the demo radar switches.',
   setRemindersToggle: 'Renewal reminders',
   setAppearance: '03 Appearance & language',
   setAppearanceSummary: (calmer: boolean, lang: Lang): string =>
@@ -374,7 +374,7 @@ const fr: typeof en = {
   csvImport: 'Importer un CSV — sans banque',
   importTitle: '// IMPORT CSV (DÉMO)',
   importIntro:
-    'Aucune connexion bancaire requise. Colle des lignes CSV : nom,montant mensuel CAD,prochain renouvellement (AAAA-MM-JJ). Analysé sur ce téléphone seulement, en mémoire — rien n’est envoyé.',
+    'Aucune connexion bancaire requise. Colle des lignes CSV : nom,montant mensuel CAD,prochain renouvellement (AAAA-MM-JJ). Analysé sur ce téléphone seulement, en mémoire — rien n’est envoyé. Limites : 5 000 lignes / 2 Mo; les doublons sont ignorés.',
   importPlaceholder: 'Spotify,16.99,2027-02-01\nNetflix,18.99,2027-02-05',
   importButton: 'Importer ces abonnements',
   importDone: (n: number) => `${n} abonnement(s) importé(s) dans la liste démo.`,
@@ -442,7 +442,7 @@ const fr: typeof en = {
   setNotificationsSummary: (on: boolean): string =>
     on ? 'Rappels radar activés · 3 jours avant' : 'Rappels radar désactivés',
   setNotificationsBody:
-    'Rappels avant chaque renouvellement. Le push réel demande un build de développement + APNs/FCM (prévu) — l’interrupteur ci-dessous contrôle les interrupteurs démo du radar.',
+    'Rappels avant chaque renouvellement. Un résumé hebdomadaire (renouvellements, changements de prix, économies potentielles vs confirmées) est prêt mais bloqué — il ne s’envoie qu’avec un domaine d’envoi vérifié, ton consentement et une approbation. Le push réel demande un build de développement + APNs/FCM (prévu) — l’interrupteur ci-dessous contrôle les interrupteurs démo du radar.',
   setRemindersToggle: 'Rappels de renouvellement',
   setAppearance: '03 Apparence et langue',
   setAppearanceSummary: (calmer: boolean, lang: Lang): string =>
