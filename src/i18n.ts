@@ -427,7 +427,7 @@ const fr: typeof en = {
     'Annulation confirmée par toi (démo). Une dernière étape : vérifier que le prochain frais n’arrive jamais.',
   chargeCheckTitle: 'VÉRIFICATION DU PROCHAIN FRAIS (DÉMO)',
   chargeCheckBody: (date: string) =>
-    `Le prochain frais aurait été le ${date}. Après cette date, vérifie ton relevé. Quand la synchro bancaire sera en ligne, Claimback fera cette vérification pour toi (prévu). Dans cette démo, touche une réponse pour voir la suite.`,
+    `Date prévue du prochain frais : ${date} — vérifie ton relevé après cette date. Quand la synchro bancaire sera en ligne, Claimback fera cette vérification pour toi (prévu). Dans cette démo, touche une réponse pour voir la suite.`,
   chargeCheckStopped: 'Aucun frais — c’est arrêté',
   chargeCheckCharged: 'J’ai été facturé de nouveau',
   verifiedNote:
