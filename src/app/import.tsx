@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput } from 'react-native';
+import { CSV_IMPORT_MAX_ROWS } from '../api';
 import { Card, PillButton, Screen, SectionLabel, TopRow } from '../components';
+import { parseSubscriptionCsv } from '../csv';
 import { useApp } from '../state';
 import { colors, mono, radius, spacing } from '../theme';
 
@@ -16,26 +18,13 @@ export default function CsvImport() {
   const [message, setMessage] = useState<string | null>(null);
 
   function runImport() {
-    let count = 0;
-    const seen = new Set<string>();
-    for (const line of text.split('\n').slice(0, 5000)) {
-      const parts = line.split(',').map((p) => p.trim());
-      if (parts.length < 3) continue;
-      const [name, amountRaw, date] = parts;
-      const amount = Number(amountRaw.replace('$', ''));
-      if (!name || !(amount > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
-      if (Number.isNaN(Date.parse(date))) continue;
-      const key = `${name.toLowerCase()}|${amount}|${date}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      addSubscription({
-        name,
-        monthlyCad: Math.round(amount * 100) / 100,
-        nextRenewal: date,
-      });
-      count += 1;
-    }
-    setMessage(count > 0 ? t.importDone(count) : t.importErr);
+    const { rows, unread } = parseSubscriptionCsv(text, CSV_IMPORT_MAX_ROWS);
+    rows.forEach(addSubscription);
+    const count = rows.length;
+    const result = count > 0 ? t.importDone(count) : t.importErr;
+    setMessage(
+      count > 0 && unread > 0 ? `${result} ${t.importUnread(unread)}` : result,
+    );
     if (count > 0) setText('');
   }
 

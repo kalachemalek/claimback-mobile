@@ -70,6 +70,8 @@ const en = {
   importPlaceholder: 'Spotify,16.99,2027-02-01\nNetflix,18.99,2027-02-05',
   importButton: 'Import these subscriptions',
   importDone: (n: number) => `Imported ${n} subscription(s) into the demo list.`,
+  importUnread: (n: number) =>
+    `${n} line(s) could not be read and were not imported.`,
   importErr: 'No valid lines found. Use name,amount,YYYY-MM-DD per line.',
   planningButton: 'Planning to cancel',
   confirmCancelledButton: 'I cancelled with the merchant — confirm',
@@ -378,6 +380,8 @@ const fr: typeof en = {
   importPlaceholder: 'Spotify,16.99,2027-02-01\nNetflix,18.99,2027-02-05',
   importButton: 'Importer ces abonnements',
   importDone: (n: number) => `${n} abonnement(s) importé(s) dans la liste démo.`,
+  importUnread: (n: number) =>
+    `${n} ligne(s) illisible(s), non importée(s).`,
   importErr: 'Aucune ligne valide. Utilise nom,montant,AAAA-MM-JJ par ligne.',
   planningButton: 'Je planifie annuler',
   confirmCancelledButton: 'J’ai annulé chez le marchand — confirmer',

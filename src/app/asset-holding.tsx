@@ -9,6 +9,7 @@ import {
   TopRow,
 } from '../components';
 import { parseNumberInput } from '../data';
+import { parseSharePriceInput } from '../money';
 import { useApp } from '../state';
 import { colors, mono, radius, spacing } from '../theme';
 
@@ -45,7 +46,7 @@ export default function AssetHoldingForm() {
       setError(t.errShares);
       return;
     }
-    const parsedAvgCost = parseNumberInput(avgCost);
+    const parsedAvgCost = parseSharePriceInput(avgCost);
     if (
       !Number.isFinite(parsedAvgCost) ||
       parsedAvgCost <= 0 ||
@@ -54,7 +55,7 @@ export default function AssetHoldingForm() {
       setError(t.errAvgCost);
       return;
     }
-    const parsedDemoPrice = parseNumberInput(demoPrice);
+    const parsedDemoPrice = parseSharePriceInput(demoPrice);
     if (
       !Number.isFinite(parsedDemoPrice) ||
       parsedDemoPrice <= 0 ||

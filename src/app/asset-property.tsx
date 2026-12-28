@@ -9,6 +9,7 @@ import {
   TopRow,
 } from '../components';
 import { parseNumberInput, type PropertyType } from '../data';
+import { parseCadInput } from '../money';
 import { useApp } from '../state';
 import { colors, mono, radius, spacing } from '../theme';
 
@@ -62,7 +63,7 @@ export default function AssetPropertyForm() {
       setError(t.errName);
       return;
     }
-    const parsedValue = parseNumberInput(value);
+    const parsedValue = parseCadInput(value);
     if (
       !Number.isFinite(parsedValue) ||
       parsedValue < 0 ||
@@ -73,7 +74,7 @@ export default function AssetPropertyForm() {
     }
     let purchasePriceCad: number | undefined;
     if (purchasePrice.trim()) {
-      const parsed = parseNumberInput(purchasePrice);
+      const parsed = parseCadInput(purchasePrice);
       if (!Number.isFinite(parsed) || parsed < 0 || parsed > 100_000_000) {
         setError(t.errPurchasePrice);
         return;

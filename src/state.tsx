@@ -115,6 +115,14 @@ interface AppState {
   resetDemo: () => void;
 }
 
+// A CSV import adds many rows in the same millisecond, so the time alone is
+// not unique. Decisions, reminders and cancel states are all keyed by this id.
+let subscriptionCount = 0;
+const newSubscriptionId = () => {
+  subscriptionCount += 1;
+  return `user-${Date.now().toString(36)}-${subscriptionCount}`;
+};
+
 const Ctx = createContext<AppState | null>(null);
 
 const seedDecisions = () =>
@@ -147,7 +155,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       t: strings[lang],
       subs,
       addSubscription: (input) => {
-        const id = `user-${Date.now().toString(36)}`;
+        const id = newSubscriptionId();
         const sub: Subscription = {
           id,
           name: input.name,
