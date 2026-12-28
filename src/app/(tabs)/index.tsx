@@ -20,13 +20,13 @@ export default function Dashboard() {
     subs,
     decisions,
     setDecision,
-    cancelled,
+    cancelStates,
     alerts,
     resolvedAlerts,
     resolveAlert,
   } = useApp();
 
-  const active = subs.filter((s) => !cancelled[s.id]);
+  const active = subs.filter((s) => cancelStates[s.id] !== 'confirmed');
   const yearly = active.reduce((sum, s) => sum + s.monthlyCad * 12, 0);
   const cancelMonthly = active
     .filter((s) => decisions[s.id] === 'cancel')
@@ -102,8 +102,10 @@ export default function Dashboard() {
               {t.renews} {formatDate(nextRenewalDate(sub), lang)}
               {sub.note ? ` · ${sub.note[lang]}` : ''}
             </Text>
-            {cancelled[sub.id] ? (
+            {cancelStates[sub.id] === 'confirmed' ? (
               <Text style={styles.cancelledTag}>{t.cancelledTag}</Text>
+            ) : cancelStates[sub.id] === 'planning' ? (
+              <Text style={styles.cancelledTag}>{t.planningTag}</Text>
             ) : null}
           </Pressable>
           <DecisionToggle

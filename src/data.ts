@@ -13,6 +13,12 @@ export interface Subscription {
   /** ISO date (YYYY-MM-DD) of a known renewal; rolled forward monthly. */
   nextRenewal: string;
   note?: Localized;
+  /** Demo signal: days since last related activity. Bank data alone
+   * cannot prove usage — the UI explains this and asks the user. */
+  unusedDays?: number;
+  /** Promo price in CAD when monthlyCad is the regular price. Savings
+   * projections always use the regular monthlyCad, never the promo. */
+  promoMonthlyCad?: number;
   defaultDecision: Decision;
   priceHistory: { label: Localized; amountCad: number }[];
   cancelSteps: Record<Lang, string[]>;
@@ -98,9 +104,10 @@ export const seedSubscriptions: Subscription[] = [
     approx: true,
     nextRenewal: '2027-01-21',
     note: {
-      en: 'Price increase +24% detected',
-      fr: 'Hausse de prix de +24 % détectée',
+      en: 'Price increase +24% detected · unused 94 days (demo signal)',
+      fr: 'Hausse de prix de +24 % détectée · inutilisé depuis 94 jours (signal démo)',
     },
+    unusedDays: 94,
     defaultDecision: 'cancel',
     priceHistory: [
       { label: months.oct, amountCad: 37 },
@@ -147,19 +154,20 @@ export const seedSubscriptions: Subscription[] = [
   {
     id: 'google-one',
     name: 'Google One',
-    monthlyCad: 13,
-    approx: true,
+    // Regular price — savings projections use this, never the promo.
+    monthlyCad: 13.99,
+    promoMonthlyCad: 3.49,
     nextRenewal: '2027-01-22',
     note: {
-      en: 'Intro price ends — regular price after',
-      fr: 'Prix d’intro terminé — prix régulier ensuite',
+      en: 'Promo $3.49 CAD ends — regular $13.99 CAD after',
+      fr: 'Promo 3,49 $ CAD terminée — prix régulier 13,99 $ CAD ensuite',
     },
     defaultDecision: 'keep',
     priceHistory: [
-      { label: months.oct, amountCad: 5 },
-      { label: months.nov, amountCad: 5 },
-      { label: months.dec, amountCad: 5 },
-      { label: months.jan, amountCad: 13 },
+      { label: months.oct, amountCad: 3.49 },
+      { label: months.nov, amountCad: 3.49 },
+      { label: months.dec, amountCad: 3.49 },
+      { label: months.jan, amountCad: 13.99 },
     ],
     cancelSteps: playSteps('Google One'),
   },
@@ -228,8 +236,8 @@ export const seedAlerts: DemoAlert[] = [
       fr: 'Fin du prix d’intro Google One',
     },
     body: {
-      en: 'Demo data shows ≈ $5 → ≈ $13 CAD/month. Decide before the first full-price charge.',
-      fr: 'Les données démo montrent ≈ 5 $ → ≈ 13 $ CAD/mois. Décide avant le premier frais plein prix.',
+      en: 'Promo $3.49 CAD/month ends — regular price $13.99 CAD/month after. Savings projections use $13.99, not the promo. Decide before the first full-price charge.',
+      fr: 'La promo de 3,49 $ CAD/mois se termine — prix régulier 13,99 $ CAD/mois ensuite. Les économies projetées utilisent 13,99 $, pas la promo. Décide avant le premier frais plein prix.',
     },
   },
 ];

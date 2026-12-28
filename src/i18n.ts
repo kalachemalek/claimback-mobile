@@ -54,7 +54,31 @@ const en = {
   resolve: 'Done',
   noActionItems: 'No action items left. Nice.',
   addSub: '+ Add a subscription (demo)',
-  cancelledTag: '✓ cancelled (demo)',
+  cancelledTag: '✓ cancellation confirmed (demo)',
+  planningTag: '◐ planning to cancel — not confirmed yet',
+  whyFlagged: 'WHY FLAGGED?',
+  unusedExplain: (days: number) =>
+    `“Unused ${days} days” is a signal, not proof. Bank transactions alone cannot show whether you opened an app. We flag it when charges keep coming with no related activity we can see, then you confirm: still using it, or not? Demo data here.`,
+  feeExampleTitle: 'RECOVERY FEE — ILLUSTRATIVE EXAMPLE',
+  feeExample:
+    'Example only, not final pricing (the % is not decided yet): if Claimback recovers $200 CAD for you and the fee were 20%, the fee would be $40 CAD and you would keep $160 CAD. No recovery, no fee. The real % will be agreed in writing before any claim.',
+  manualEntry: 'Add subscriptions manually — no bank needed',
+  csvImport: 'Import a CSV — no bank needed',
+  importTitle: '// CSV IMPORT (DEMO)',
+  importIntro:
+    'No bank connection needed. Paste CSV lines as name,monthly CAD,next renewal (YYYY-MM-DD). Parsed on this phone only, in memory — nothing is sent anywhere.',
+  importPlaceholder: 'Spotify,16.99,2027-02-01\nNetflix,18.99,2027-02-05',
+  importButton: 'Import these subscriptions',
+  importDone: (n: number) => `Imported ${n} subscription(s) into the demo list.`,
+  importErr: 'No valid lines found. Use name,amount,YYYY-MM-DD per line.',
+  planningButton: 'Planning to cancel',
+  confirmCancelledButton: 'I cancelled with the merchant — confirm',
+  planningNote:
+    'Planning to cancel is not cancelled yet. Cancel in the merchant’s own account (steps above), then confirm here. Claimback guides you; we never cancel for you.',
+  confirmedNote:
+    'Cancellation confirmed by you (demo). In the live app we verify the next charge never happens on the following bank sync, and flag it if it does.',
+  potentialSavings: 'Potential savings (planning / marked)',
+  confirmedSavings: 'Confirmed savings',
   radar: '// RENEWAL RADAR',
   next30: 'Upcoming renewals',
   pushAlert: 'PUSH ALERT (PREVIEW)',
@@ -71,7 +95,7 @@ const en = {
   undoCancelled: 'Undo — not cancelled',
   keepSub: 'Keep subscription',
   cancelNote:
-    'Claimback guides you — cancellation always happens in the merchant’s own account, confirmed by you. We never cancel for you.',
+    'You cancel directly with the merchant; Claimback guides you step by step and verifies after. We never cancel for you.',
   cancelledNote:
     'Marked cancelled in this demo. In the live app we verify the charge stopped on the next bank sync.',
   yearlyCost: (amount: string) => `${amount} / year`,
@@ -338,7 +362,31 @@ const fr: typeof en = {
   resolve: 'Fait',
   noActionItems: 'Plus aucune action. Beau travail.',
   addSub: '+ Ajouter un abonnement (démo)',
-  cancelledTag: '✓ annulé (démo)',
+  cancelledTag: '✓ annulation confirmée (démo)',
+  planningTag: '◐ annulation planifiée — pas encore confirmée',
+  whyFlagged: 'POURQUOI SIGNALÉ?',
+  unusedExplain: (days: number) =>
+    `« Inutilisé depuis ${days} jours » est un signal, pas une preuve. Les transactions bancaires seules ne montrent pas si tu as ouvert une app. On le signale quand les frais continuent sans activité liée visible, puis tu confirmes : encore utilisé, ou non? Données démo ici.`,
+  feeExampleTitle: 'FRAIS DE RÉCUPÉRATION — EXEMPLE ILLUSTRATIF',
+  feeExample:
+    'Exemple seulement, pas le prix final (le % n’est pas encore décidé) : si Claimback récupère 200 $ CAD pour toi et que les frais étaient de 20 %, les frais seraient de 40 $ CAD et tu garderais 160 $ CAD. Aucune récupération, aucuns frais. Le vrai % sera convenu par écrit avant toute réclamation.',
+  manualEntry: 'Ajouter manuellement — sans banque',
+  csvImport: 'Importer un CSV — sans banque',
+  importTitle: '// IMPORT CSV (DÉMO)',
+  importIntro:
+    'Aucune connexion bancaire requise. Colle des lignes CSV : nom,montant mensuel CAD,prochain renouvellement (AAAA-MM-JJ). Analysé sur ce téléphone seulement, en mémoire — rien n’est envoyé.',
+  importPlaceholder: 'Spotify,16.99,2027-02-01\nNetflix,18.99,2027-02-05',
+  importButton: 'Importer ces abonnements',
+  importDone: (n: number) => `${n} abonnement(s) importé(s) dans la liste démo.`,
+  importErr: 'Aucune ligne valide. Utilise nom,montant,AAAA-MM-JJ par ligne.',
+  planningButton: 'Je planifie annuler',
+  confirmCancelledButton: 'J’ai annulé chez le marchand — confirmer',
+  planningNote:
+    'Planifier annuler n’est pas encore annulé. Annule dans le compte du marchand (étapes ci-dessus), puis confirme ici. Claimback te guide; on n’annule jamais à ta place.',
+  confirmedNote:
+    'Annulation confirmée par toi (démo). Dans l’app réelle, on vérifiera que le prochain frais n’arrive jamais à la synchro bancaire suivante, et on le signalera s’il arrive.',
+  potentialSavings: 'Économies potentielles (planifiées / marquées)',
+  confirmedSavings: 'Économies confirmées',
   radar: '// RADAR DE RENOUVELLEMENT',
   next30: 'Renouvellements à venir',
   pushAlert: 'ALERTE PUSH (APERÇU)',

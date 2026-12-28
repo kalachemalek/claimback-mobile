@@ -9,10 +9,10 @@ function TabIcon({ glyph, color }: { glyph: string; color: ColorValue }) {
 }
 
 export default function TabsLayout() {
-  const { t, subs, alerts, resolvedAlerts, cancelled } = useApp();
+  const { t, subs, alerts, resolvedAlerts, cancelStates } = useApp();
   const openAlerts = alerts.filter((a) => !resolvedAlerts[a.id]).length;
   const renewingSoon = subs.filter(
-    (s) => !cancelled[s.id] && daysUntilRenewal(s) <= 7,
+    (s) => cancelStates[s.id] !== 'confirmed' && daysUntilRenewal(s) <= 7,
   ).length;
   return (
     <Tabs

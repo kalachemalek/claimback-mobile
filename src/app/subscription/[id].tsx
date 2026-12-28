@@ -27,15 +27,15 @@ export default function SubscriptionDetail() {
     subs,
     decisions,
     setDecision,
-    cancelled,
-    markCancelled,
-    undoCancelled,
+    cancelStates,
+    setCancelState,
     remind,
     toggleRemind,
     remindersEnabled,
   } = useApp();
   const sub = subs.find((s) => s.id === id) ?? subs[0];
-  const isCancelled = !!cancelled[sub.id];
+  const cancelState = cancelStates[sub.id];
+  const isCancelled = cancelState === 'confirmed';
   const days = daysUntilRenewal(sub);
   const history = sub.priceHistory;
   const first = history[0]?.amountCad ?? sub.monthlyCad;
@@ -70,6 +70,13 @@ export default function SubscriptionDetail() {
         {t.renews} {formatDate(nextRenewalDate(sub), lang)} ({t.inDays(days)})
         {sub.note ? ` · ${sub.note[lang]}` : ''}
       </Text>
+
+      {sub.unusedDays ? (
+        <Card>
+          <SectionLabel>{t.whyFlagged}</SectionLabel>
+          <Text style={styles.step}>{t.unusedExplain(sub.unusedDays)}</Text>
+        </Card>
+      ) : null}
 
       <DecisionToggle
         value={decisions[sub.id] ?? 'review'}
@@ -123,18 +130,34 @@ export default function SubscriptionDetail() {
 
       {isCancelled ? (
         <>
-          <Text style={styles.success}>✓ {t.cancelledNote}</Text>
+          <Text style={styles.success}>✓ {t.confirmedNote}</Text>
           <PillButton
             label={t.undoCancelled}
             variant="ghost"
-            onPress={() => undoCancelled(sub.id)}
+            onPress={() => setCancelState(sub.id, null)}
+          />
+        </>
+      ) : cancelState === 'planning' ? (
+        <>
+          <Text style={styles.step}>◐ {t.planningNote}</Text>
+          <PillButton
+            label={t.confirmCancelledButton}
+            onPress={() => {
+              setCancelState(sub.id, 'confirmed');
+              setDecision(sub.id, 'cancel');
+            }}
+          />
+          <PillButton
+            label={t.undoCancelled}
+            variant="ghost"
+            onPress={() => setCancelState(sub.id, null)}
           />
         </>
       ) : (
         <PillButton
-          label={t.iCancelled}
+          label={t.planningButton}
           onPress={() => {
-            markCancelled(sub.id);
+            setCancelState(sub.id, 'planning');
             setDecision(sub.id, 'cancel');
           }}
         />
@@ -144,7 +167,7 @@ export default function SubscriptionDetail() {
         variant="plum"
         onPress={() => {
           setDecision(sub.id, 'keep');
-          if (isCancelled) undoCancelled(sub.id);
+          if (cancelState) setCancelState(sub.id, null);
           router.back();
         }}
       />

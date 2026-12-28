@@ -40,6 +40,16 @@ export default function Onboarding() {
       <PillButton label={t.connectBank} onPress={enter} />
       <PillButton label={t.exploreDemo} variant="plum" onPress={enter} />
       <PillButton
+        label={t.manualEntry}
+        variant="ghost"
+        onPress={() => router.push('/add')}
+      />
+      <PillButton
+        label={t.csvImport}
+        variant="ghost"
+        onPress={() => router.push('/import')}
+      />
+      <PillButton
         label={t.authEntry}
         variant="ghost"
         onPress={() => router.push('/auth')}

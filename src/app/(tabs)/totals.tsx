@@ -11,8 +11,11 @@ const decisionColor: Record<Decision, string> = {
 };
 
 export default function Totals() {
-  const { t, lang, subs, decisions, cancelled } = useApp();
-  const active = subs.filter((s) => !cancelled[s.id]);
+  const { t, lang, subs, decisions, cancelStates } = useApp();
+  const active = subs.filter((s) => cancelStates[s.id] !== 'confirmed');
+  const confirmedMonthly = subs
+    .filter((s) => cancelStates[s.id] === 'confirmed')
+    .reduce((sum, s) => sum + s.monthlyCad, 0);
   const monthly = active.reduce((sum, s) => sum + s.monthlyCad, 0);
   const cancelMonthly = active
     .filter((s) => decisions[s.id] === 'cancel')
@@ -47,12 +50,21 @@ export default function Totals() {
             formatCad(Math.round(cancelMonthly * 12), lang),
           )}
         </Text>
+        <Text style={styles.muted}>{t.potentialSavings}</Text>
+        <Text style={styles.muted}>
+          {t.confirmedSavings}: {formatCad(confirmedMonthly, lang)} {t.perMonth} ·{' '}
+          {formatCad(Math.round(confirmedMonthly * 12), lang)} {t.perYear}
+        </Text>
         <Text style={styles.muted}>
           {t.afterCancelling}: {formatCad(monthly - cancelMonthly, lang)}{' '}
           {t.perMonth} ·{' '}
           {formatCad(Math.round((monthly - cancelMonthly) * 12), lang)}{' '}
           {t.perYear}
         </Text>
+      </Card>
+      <Card>
+        <SectionLabel>{t.feeExampleTitle}</SectionLabel>
+        <Text style={styles.muted}>{t.feeExample}</Text>
       </Card>
       {[...active]
         .sort((a, b) => b.monthlyCad - a.monthlyCad)

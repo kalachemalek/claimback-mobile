@@ -18,10 +18,10 @@ import { useApp } from '../../state';
 import { colors, mono, spacing } from '../../theme';
 
 export default function Radar() {
-  const { t, lang, subs, cancelled, remind, toggleRemind, remindersEnabled } =
+  const { t, lang, subs, cancelStates, remind, toggleRemind, remindersEnabled } =
     useApp();
   const upcoming = subs
-    .filter((s) => !cancelled[s.id])
+    .filter((s) => cancelStates[s.id] !== 'confirmed')
     .map((sub) => ({ sub, days: daysUntilRenewal(sub) }))
     .sort((a, b) => a.days - b.days);
   const next = upcoming[0];

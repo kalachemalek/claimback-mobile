@@ -77,9 +77,10 @@ interface AppState {
   addSubscription: (input: NewSubscription) => string;
   decisions: Record<string, Decision>;
   setDecision: (id: string, decision: Decision) => void;
-  cancelled: Record<string, boolean>;
-  markCancelled: (id: string) => void;
-  undoCancelled: (id: string) => void;
+  /** 'planning' = user intends to cancel; 'confirmed' = user cancelled
+   * with the merchant. Only confirmed leaves active totals. */
+  cancelStates: Record<string, 'planning' | 'confirmed'>;
+  setCancelState: (id: string, state: 'planning' | 'confirmed' | null) => void;
   remind: Record<string, boolean>;
   toggleRemind: (id: string) => void;
   remindersEnabled: boolean;
@@ -124,7 +125,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [subs, setSubs] = useState<Subscription[]>(seedSubscriptions);
   const [decisions, setDecisions] =
     useState<Record<string, Decision>>(seedDecisions);
-  const [cancelled, setCancelled] = useState<Record<string, boolean>>({});
+  const [cancelStates, setCancelStates] = useState<Record<string, 'planning' | 'confirmed'>>({});
   const [remind, setRemind] = useState<Record<string, boolean>>(seedRemind);
   const [remindersEnabled, setRemindersEnabled] = useState(true);
   const [resolvedAlerts, setResolvedAlerts] = useState<
@@ -168,11 +169,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       decisions,
       setDecision: (id, decision) =>
         setDecisions((prev) => ({ ...prev, [id]: decision })),
-      cancelled,
-      markCancelled: (id) =>
-        setCancelled((prev) => ({ ...prev, [id]: true })),
-      undoCancelled: (id) =>
-        setCancelled((prev) => ({ ...prev, [id]: false })),
+      cancelStates,
+      setCancelState: (id, state) =>
+        setCancelStates((prev) => {
+          const next = { ...prev };
+          if (state === null) delete next[id];
+          else next[id] = state;
+          return next;
+        }),
       remind,
       toggleRemind: (id) =>
         setRemind((prev) => ({ ...prev, [id]: !prev[id] })),
@@ -235,7 +239,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       resetDemo: () => {
         setSubs(seedSubscriptions);
         setDecisions(seedDecisions());
-        setCancelled({});
+        setCancelStates({});
         setRemind(seedRemind());
         setResolvedAlerts({});
         setRemindersEnabled(true);
@@ -249,7 +253,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       lang,
       subs,
       decisions,
-      cancelled,
+      cancelStates,
       remind,
       remindersEnabled,
       resolvedAlerts,
