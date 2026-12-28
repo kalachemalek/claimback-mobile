@@ -1,3 +1,6 @@
+import { formatCad } from './data';
+import { FEE_EXAMPLE_RECOVERED_CAD } from './pricing';
+
 export type Lang = 'en' | 'fr';
 
 const en = {
@@ -9,6 +12,9 @@ const en = {
   trustTitle: 'READ-ONLY BANK CONNECT (PLANNED)',
   trustBody:
     'When live, bank access is read-only through Plaid and we never see your bank password. This prototype connects no bank — demo data only.',
+  youCancelTitle: 'YOU CANCEL, WE GUIDE YOU',
+  youCancelBody:
+    'Claimback finds the charge and shows you the steps. You cancel in your own account with the merchant. We never cancel for you.',
   connectBank: 'Connect my bank (demo)',
   exploreDemo: 'Explore the demo',
   freeScan: 'Free scan · pay only if we recover money',
@@ -54,14 +60,24 @@ const en = {
   resolve: 'Done',
   noActionItems: 'No action items left. Nice.',
   addSub: '+ Add a subscription (demo)',
-  cancelledTag: '✓ cancellation confirmed (demo)',
-  planningTag: '◐ planning to cancel — not confirmed yet',
+  cancelTag: {
+    planning: '◐ planning to cancel — not cancelled yet',
+    confirmed: '✓ cancellation confirmed by you (demo)',
+    verified: '✓ stopped — no further charge (demo)',
+    charged: '⚠ charged again after cancelling (demo)',
+  },
   whyFlagged: 'WHY FLAGGED?',
-  unusedExplain: (days: number) =>
-    `“Unused ${days} days” is a signal, not proof. Bank transactions alone cannot show whether you opened an app. We flag it when charges keep coming with no related activity we can see, then you confirm: still using it, or not? Demo data here.`,
-  feeExampleTitle: 'RECOVERY FEE — ILLUSTRATIVE EXAMPLE',
-  feeExample:
-    'Example only, not final pricing (the % is not decided yet): if Claimback recovers $200 CAD for you and the fee were 20%, the fee would be $40 CAD and you would keep $160 CAD. No recovery, no fee. The real % will be agreed in writing before any claim.',
+  usageLimit:
+    'Bank transactions show charges, not whether you open the app, so Claimback cannot tell if a subscription is unused. That part is your call: still using it, or not?',
+  feeExampleTitle: 'RECOVERY FEE — HOW IT WORKS',
+  feeExample: (percent: number | null): string => {
+    const total = FEE_EXAMPLE_RECOVERED_CAD;
+    if (percent === null) {
+      return `Our rate is not set yet, so this example uses X%. Say a merchant refunds you $${total} CAD: you would pay X% of that $${total} and keep the rest. Nothing recovered, no fee. You will see the real rate in writing before any claim.`;
+    }
+    const fee = (total * percent) / 100;
+    return `Say a merchant refunds you $${total} CAD: our ${percent}% fee is ${formatCad(fee)} and you keep ${formatCad(total - fee)}. Nothing recovered, no fee. The rate is agreed in writing before any claim.`;
+  },
   manualEntry: 'Add subscriptions manually — no bank needed',
   csvImport: 'Import a CSV — no bank needed',
   importTitle: '// CSV IMPORT (DEMO)',
@@ -76,8 +92,19 @@ const en = {
   planningNote:
     'Planning to cancel is not cancelled yet. Cancel in the merchant’s own account (steps above), then confirm here. Claimback guides you; we never cancel for you.',
   confirmedNote:
-    'Cancellation confirmed by you (demo). In the live app we verify the next charge never happens on the following bank sync, and flag it if it does.',
-  potentialSavings: 'Potential savings (planning / marked)',
+    'Cancellation confirmed by you (demo). One step left: check that the next charge never comes.',
+  chargeCheckTitle: 'NEXT CHARGE CHECK (DEMO)',
+  chargeCheckBody: (date: string) =>
+    `The next charge would have been ${date}. After that date, check your statement. Once bank sync is live, Claimback will do this check for you (planned). In this demo, tap either answer to see what happens.`,
+  chargeCheckStopped: 'No charge — it stopped',
+  chargeCheckCharged: 'I was charged again',
+  verifiedNote:
+    'Stopped: the next charge never came (demo). It stays in your confirmed savings.',
+  chargedNote:
+    'Charged again after cancelling (demo). It no longer counts as a saving. Contact the merchant with your cancellation confirmation, then confirm again here.',
+  promoNow: (promo: string, regular: string, date: string) =>
+    `Promo ${promo}/month now, then ${regular}/month from ${date}. Savings use the regular price.`,
+  potentialSavings: 'Potential only — nothing is saved until you cancel with the merchant.',
   confirmedSavings: 'Confirmed savings',
   radar: '// RENEWAL RADAR',
   next30: 'Upcoming renewals',
@@ -95,7 +122,7 @@ const en = {
   undoCancelled: 'Undo — not cancelled',
   keepSub: 'Keep subscription',
   cancelNote:
-    'You cancel directly with the merchant; Claimback guides you step by step and verifies after. We never cancel for you.',
+    'You cancel directly with the merchant; Claimback guides you step by step. We never cancel for you.',
   cancelledNote:
     'Marked cancelled in this demo. In the live app we verify the charge stopped on the next bank sync.',
   yearlyCost: (amount: string) => `${amount} / year`,
@@ -317,6 +344,9 @@ const fr: typeof en = {
   trustTitle: 'CONNEXION BANCAIRE EN LECTURE SEULE (PRÉVUE)',
   trustBody:
     'Quand ce sera en ligne, l’accès bancaire sera en lecture seule via Plaid et nous ne verrons jamais ton mot de passe bancaire. Ce prototype ne connecte aucune banque — données démo seulement.',
+  youCancelTitle: 'TU ANNULES, ON TE GUIDE',
+  youCancelBody:
+    'Claimback trouve le frais et te montre les étapes. Tu annules dans ton propre compte chez le marchand. On n’annule jamais à ta place.',
   connectBank: 'Connecter ma banque (démo)',
   exploreDemo: 'Explorer la démo',
   freeScan: 'Analyse gratuite · paie seulement si on récupère',
@@ -362,14 +392,24 @@ const fr: typeof en = {
   resolve: 'Fait',
   noActionItems: 'Plus aucune action. Beau travail.',
   addSub: '+ Ajouter un abonnement (démo)',
-  cancelledTag: '✓ annulation confirmée (démo)',
-  planningTag: '◐ annulation planifiée — pas encore confirmée',
+  cancelTag: {
+    planning: '◐ annulation prévue — pas encore annulé',
+    confirmed: '✓ annulation confirmée par toi (démo)',
+    verified: '✓ arrêté — aucun autre frais (démo)',
+    charged: '⚠ facturé de nouveau après l’annulation (démo)',
+  },
   whyFlagged: 'POURQUOI SIGNALÉ?',
-  unusedExplain: (days: number) =>
-    `« Inutilisé depuis ${days} jours » est un signal, pas une preuve. Les transactions bancaires seules ne montrent pas si tu as ouvert une app. On le signale quand les frais continuent sans activité liée visible, puis tu confirmes : encore utilisé, ou non? Données démo ici.`,
-  feeExampleTitle: 'FRAIS DE RÉCUPÉRATION — EXEMPLE ILLUSTRATIF',
-  feeExample:
-    'Exemple seulement, pas le prix final (le % n’est pas encore décidé) : si Claimback récupère 200 $ CAD pour toi et que les frais étaient de 20 %, les frais seraient de 40 $ CAD et tu garderais 160 $ CAD. Aucune récupération, aucuns frais. Le vrai % sera convenu par écrit avant toute réclamation.',
+  usageLimit:
+    'Les transactions bancaires montrent les frais, pas si tu ouvres l’app. Claimback ne peut donc pas savoir si un abonnement est inutilisé. C’est à toi de le dire : tu l’utilises encore, ou non?',
+  feeExampleTitle: 'FRAIS DE RÉCUPÉRATION — COMMENT ÇA MARCHE',
+  feeExample: (percent: number | null): string => {
+    const total = FEE_EXAMPLE_RECOVERED_CAD;
+    if (percent === null) {
+      return `Notre taux n’est pas encore fixé, alors cet exemple utilise X %. Si un marchand te rembourse ${total} $ CAD, tu paierais X % de ces ${total} $ et tu garderais le reste. Rien de récupéré, aucuns frais. Tu verras le vrai taux par écrit avant toute réclamation.`;
+    }
+    const fee = (total * percent) / 100;
+    return `Si un marchand te rembourse ${total} $ CAD, nos frais de ${percent} % sont de ${formatCad(fee, 'fr')} et tu gardes ${formatCad(total - fee, 'fr')}. Rien de récupéré, aucuns frais. Le taux est convenu par écrit avant toute réclamation.`;
+  },
   manualEntry: 'Ajouter manuellement — sans banque',
   csvImport: 'Importer un CSV — sans banque',
   importTitle: '// IMPORT CSV (DÉMO)',
@@ -379,13 +419,24 @@ const fr: typeof en = {
   importButton: 'Importer ces abonnements',
   importDone: (n: number) => `${n} abonnement(s) importé(s) dans la liste démo.`,
   importErr: 'Aucune ligne valide. Utilise nom,montant,AAAA-MM-JJ par ligne.',
-  planningButton: 'Je planifie annuler',
+  planningButton: 'Je prévois annuler',
   confirmCancelledButton: 'J’ai annulé chez le marchand — confirmer',
   planningNote:
-    'Planifier annuler n’est pas encore annulé. Annule dans le compte du marchand (étapes ci-dessus), puis confirme ici. Claimback te guide; on n’annule jamais à ta place.',
+    'Prévoir annuler, ce n’est pas encore annulé. Annule dans le compte du marchand (étapes ci-dessus), puis confirme ici. Claimback te guide; on n’annule jamais à ta place.',
   confirmedNote:
-    'Annulation confirmée par toi (démo). Dans l’app réelle, on vérifiera que le prochain frais n’arrive jamais à la synchro bancaire suivante, et on le signalera s’il arrive.',
-  potentialSavings: 'Économies potentielles (planifiées / marquées)',
+    'Annulation confirmée par toi (démo). Une dernière étape : vérifier que le prochain frais n’arrive jamais.',
+  chargeCheckTitle: 'VÉRIFICATION DU PROCHAIN FRAIS (DÉMO)',
+  chargeCheckBody: (date: string) =>
+    `Date prévue du prochain frais : ${date} — vérifie ton relevé après cette date. Quand la synchro bancaire sera en ligne, Claimback fera cette vérification pour toi (prévu). Dans cette démo, touche une réponse pour voir la suite.`,
+  chargeCheckStopped: 'Aucun frais — c’est arrêté',
+  chargeCheckCharged: 'J’ai été facturé de nouveau',
+  verifiedNote:
+    'Arrêté : le prochain frais n’est jamais arrivé (démo). Ça reste dans tes économies confirmées.',
+  chargedNote:
+    'Facturé de nouveau après l’annulation (démo). Ça ne compte plus comme une économie. Contacte le marchand avec ta preuve d’annulation, puis confirme de nouveau ici.',
+  promoNow: (promo: string, regular: string, date: string) =>
+    `Promo à ${promo}/mois pour l’instant; à partir du ${date}, ${regular}/mois. Les économies utilisent le prix régulier.`,
+  potentialSavings: 'Potentiel seulement — rien n’est économisé tant que tu n’as pas annulé chez le marchand.',
   confirmedSavings: 'Économies confirmées',
   radar: '// RADAR DE RENOUVELLEMENT',
   next30: 'Renouvellements à venir',

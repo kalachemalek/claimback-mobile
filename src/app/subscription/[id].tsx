@@ -35,7 +35,6 @@ export default function SubscriptionDetail() {
   } = useApp();
   const sub = subs.find((s) => s.id === id) ?? subs[0];
   const cancelState = cancelStates[sub.id];
-  const isCancelled = cancelState === 'confirmed';
   const days = daysUntilRenewal(sub);
   const history = sub.priceHistory;
   const first = history[0]?.amountCad ?? sub.monthlyCad;
@@ -71,10 +70,21 @@ export default function SubscriptionDetail() {
         {sub.note ? ` · ${sub.note[lang]}` : ''}
       </Text>
 
-      {sub.unusedDays ? (
+      {sub.promoMonthlyCad ? (
+        <Text style={styles.muted}>
+          {t.promoNow(
+            formatCad(sub.promoMonthlyCad, lang),
+            formatCad(sub.monthlyCad, lang),
+            formatDate(nextRenewalDate(sub), lang),
+          )}
+        </Text>
+      ) : null}
+
+      {sub.flagReason ? (
         <Card>
           <SectionLabel>{t.whyFlagged}</SectionLabel>
-          <Text style={styles.step}>{t.unusedExplain(sub.unusedDays)}</Text>
+          <Text style={styles.step}>{sub.flagReason[lang]}</Text>
+          <Text style={styles.step}>{t.usageLimit}</Text>
         </Card>
       ) : null}
 
@@ -128,9 +138,46 @@ export default function SubscriptionDetail() {
         disabled={!remindersEnabled}
       />
 
-      {isCancelled ? (
+      {cancelState === 'confirmed' ? (
         <>
           <Text style={styles.success}>✓ {t.confirmedNote}</Text>
+          <Card>
+            <SectionLabel>{t.chargeCheckTitle}</SectionLabel>
+            <Text style={styles.step}>
+              {t.chargeCheckBody(formatDate(nextRenewalDate(sub), lang))}
+            </Text>
+            <PillButton
+              label={t.chargeCheckStopped}
+              onPress={() => setCancelState(sub.id, 'verified')}
+            />
+            <PillButton
+              label={t.chargeCheckCharged}
+              variant="ghost"
+              onPress={() => setCancelState(sub.id, 'charged')}
+            />
+          </Card>
+          <PillButton
+            label={t.undoCancelled}
+            variant="ghost"
+            onPress={() => setCancelState(sub.id, null)}
+          />
+        </>
+      ) : cancelState === 'verified' ? (
+        <>
+          <Text style={styles.success}>✓ {t.verifiedNote}</Text>
+          <PillButton
+            label={t.undoCancelled}
+            variant="ghost"
+            onPress={() => setCancelState(sub.id, null)}
+          />
+        </>
+      ) : cancelState === 'charged' ? (
+        <>
+          <Text style={styles.alert}>⚠ {t.chargedNote}</Text>
+          <PillButton
+            label={t.confirmCancelledButton}
+            onPress={() => setCancelState(sub.id, 'confirmed')}
+          />
           <PillButton
             label={t.undoCancelled}
             variant="ghost"

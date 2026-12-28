@@ -9,7 +9,7 @@ import {
   SectionLabel,
   TopRow,
 } from '../../components';
-import { formatCad, formatDate, nextRenewalDate } from '../../data';
+import { formatCad, formatDate, isStopped, nextRenewalDate } from '../../data';
 import { useApp } from '../../state';
 import { colors, mono, spacing } from '../../theme';
 
@@ -26,7 +26,7 @@ export default function Dashboard() {
     resolveAlert,
   } = useApp();
 
-  const active = subs.filter((s) => cancelStates[s.id] !== 'confirmed');
+  const active = subs.filter((s) => !isStopped(cancelStates[s.id]));
   const yearly = active.reduce((sum, s) => sum + s.monthlyCad * 12, 0);
   const cancelMonthly = active
     .filter((s) => decisions[s.id] === 'cancel')
@@ -102,10 +102,16 @@ export default function Dashboard() {
               {t.renews} {formatDate(nextRenewalDate(sub), lang)}
               {sub.note ? ` · ${sub.note[lang]}` : ''}
             </Text>
-            {cancelStates[sub.id] === 'confirmed' ? (
-              <Text style={styles.cancelledTag}>{t.cancelledTag}</Text>
-            ) : cancelStates[sub.id] === 'planning' ? (
-              <Text style={styles.cancelledTag}>{t.planningTag}</Text>
+            {cancelStates[sub.id] ? (
+              <Text
+                style={
+                  isStopped(cancelStates[sub.id])
+                    ? styles.cancelledTag
+                    : styles.pendingTag
+                }
+              >
+                {t.cancelTag[cancelStates[sub.id]]}
+              </Text>
             ) : null}
           </Pressable>
           <DecisionToggle
@@ -178,4 +184,5 @@ const styles = StyleSheet.create({
   name: { color: colors.ink, fontSize: 17, fontWeight: '600', flex: 1 },
   amount: { color: colors.ink, fontFamily: mono, fontSize: 14 },
   cancelledTag: { color: colors.gainText, fontSize: 13, marginTop: 2 },
+  pendingTag: { color: colors.emberText, fontSize: 13, marginTop: 2 },
 });
